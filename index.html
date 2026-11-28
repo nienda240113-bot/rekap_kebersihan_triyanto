@@ -585,7 +585,7 @@ function installAplikasi() {
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("info-tanggal-hari-ini").textContent = `Tanggal Aktif: ${new Date().toLocaleDateString("id-ID", {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}`;
   
   const currentHour = new Date().getHours();
@@ -604,6 +604,17 @@ window.addEventListener("DOMContentLoaded", () => {
   renderGridVisual();
   updateDashboardStats();
 
+  // Tarik data Supabase otomatis saat aplikasi pertama kali dibuka.
+  const btnTarik = document.getElementById("btn-tarik-cloud");
+  btnTarik.innerHTML = "⏳ Menghubungkan ke Cloud Pusat...";
+  btnTarik.disabled = true;
+  const berhasilAwal = await sinkronisasiDataSupabase(true);
+  btnTarik.disabled = false;
+  if (!berhasilAwal) {
+    btnTarik.innerHTML = "🔄 Coba Tarik Data Cloud Pusat";
+    tampilStatus("❌ Data belum berhasil dimuat otomatis. Periksa koneksi, lalu tekan tombol untuk mencoba lagi.", "error");
+  }
+
   // Auto-Sync 5 detik dari Supabase agar seluruh perangkat melihat data yang sama.
   setInterval(() => {
     if (isDataLoaded) sinkronisasiDataSupabase(false);
@@ -611,8 +622,13 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 async function sinkronisasiDataManual() {
+  const btnTarik = document.getElementById("btn-tarik-cloud");
+  btnTarik.disabled = true;
+  btnTarik.innerHTML = "⏳ Menarik data dari Cloud Pusat...";
   const berhasil = await sinkronisasiDataSupabase(true);
+  btnTarik.disabled = false;
   if (berhasil) return;
+  btnTarik.innerHTML = "🔄 Coba Tarik Data Cloud Pusat";
   tampilStatus("❌ Sinkronisasi Supabase gagal. Data tidak dialihkan ke penyimpanan lama.", "error");
 }
 
@@ -621,7 +637,7 @@ function bukaKunciAplikasi() {
   btnTarik.style.background = "#f6ffed";
   btnTarik.style.borderColor = "#b7eb8f";
   btnTarik.style.color = "#389e0d";
-  btnTarik.innerHTML = "✅ Data Cloud Pusat Sinkron (Ketuk untuk Refresh)";
+  btnTarik.innerHTML = "✅ Data Cloud Pusat Sinkron (Refresh Manual)";
 
   document.getElementById("toko").removeAttribute("disabled");
   document.getElementById("btn-reset").removeAttribute("disabled");

@@ -11,6 +11,7 @@ create table if not exists public.daily_activity_reports (
   jumlah_foto integer not null default 0 check (jumlah_foto between 0 and 6),
   collage_url text,
   storage_path text,
+  photo_paths text[] not null default '{}',
   gps text,
   catatan text default '',
   created_at timestamptz not null default now(),
@@ -22,6 +23,7 @@ create index if not exists daily_activity_reports_report_date_idx
   on public.daily_activity_reports (report_date);
 
 alter table public.daily_activity_reports add column if not exists storage_path text;
+alter table public.daily_activity_reports add column if not exists photo_paths text[] not null default '{}';
 
 alter table public.daily_activity_reports enable row level security;
 

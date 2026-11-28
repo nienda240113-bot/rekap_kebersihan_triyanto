@@ -486,6 +486,65 @@ select {
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbziJIW5OliFsGpVlVaojRXp64BK2_SA3jvi6guPifx3sQFUndA7mhEuHsyp_GVcx-ec/exec";
+const SUPABASE_URL = "https://tncwepcxjjgiezuawqyv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5L7pQUvOOo-QrgSJaNcFuw_EZ7CkYa2";
+const SUPABASE_BUCKET = "daily-activity-photos";
+
+function tanggalLokalISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+async function supabaseFetch(path, options = {}) {
+  const headers = {
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    ...(options.headers || {})
+  };
+  const response = await fetch(`${SUPABASE_URL}${path}`, { ...options, headers });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Supabase ${response.status}: ${detail || response.statusText}`);
+  }
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function terapkanLaporanKePerangkat(rows) {
+  listTokoData.forEach(toko => localStorage.removeItem(`upload_${toko.kode}`));
+  (rows || []).forEach(item => {
+    if (item.kode_toko) {
+      localStorage.setItem(`upload_${item.kode_toko}`, JSON.stringify({
+        status: "Sukses",
+        jumlah: parseInt(item.jumlah_foto, 10) || 0,
+        collageImg: item.collage_url || ""
+      }));
+    }
+  });
+  isDataLoaded = true;
+  bukaKunciAplikasi();
+  renderGridVisual();
+  updateDashboardStats();
+}
+
+async function sinkronisasiDataSupabase(tampilkanPesan = true) {
+  if (tampilkanPesan) tampilStatus("🔄 Mengambil laporan dari Supabase...", "info");
+  try {
+    const date = tanggalLokalISO();
+    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=*&report_date=eq.${date}&order=updated_at.desc`);
+    terapkanLaporanKePerangkat(rows || []);
+    if (tampilkanPesan) {
+      tampilStatus("✅ Data berhasil disinkronkan dari Supabase!", "success");
+      setTimeout(() => { const el=document.getElementById("status"); if(el) el.style.display="none"; }, 2000);
+    }
+    return true;
+  } catch (err) {
+    console.error("Supabase sync:", err);
+    if (tampilkanPesan) tampilStatus("⚠️ Supabase belum siap. Mencoba Cloud Pusat lama...", "info");
+    return false;
+  }
+}
 
 const listTokoData = [
   {id: 1, kode: "C624", nama: "RWBT"}, {id: 2, kode: "C560", nama: "RAJ"},
@@ -539,26 +598,18 @@ window.addEventListener("DOMContentLoaded", () => {
   renderGridVisual();
   updateDashboardStats();
 
-  // Auto-Sync 5 detik agar super real-time di semua device
+  // Auto-Sync 5 detik dari Supabase agar seluruh perangkat melihat data yang sama.
   setInterval(() => {
-    if (isDataLoaded) {
-      console.log("🔄 Auto-Sync 5 detik berjalan...");
-      const oldScript = document.getElementById("jsonp-sync-script");
-      if (oldScript) oldScript.remove();
-
-      const script = document.createElement("script");
-      script.id = "jsonp-sync-script";
-      script.src = `${API}?callback=terimaDataCloudManual&t=${Date.now()}`;
-      document.body.appendChild(script);
-    }
+    if (isDataLoaded) sinkronisasiDataSupabase(false);
   }, 5000);
 });
 
-function sinkronisasiDataManual() {
-  tampilStatus("🔄 Sedang menarik data dari Cloud Pusat...", "info");
+async function sinkronisasiDataManual() {
+  const berhasil = await sinkronisasiDataSupabase(true);
+  if (berhasil) return;
+  // Fallback sementara: data lama tetap dapat dibaca dari Apps Script bila Supabase belum dikonfigurasi.
   const oldScript = document.getElementById("jsonp-sync-script");
   if (oldScript) oldScript.remove();
-
   const script = document.createElement("script");
   script.id = "jsonp-sync-script";
   script.src = `${API}?callback=terimaDataCloudManual&t=${Date.now()}`;
@@ -708,18 +759,30 @@ function renderPreviewFiles() {
 
 async function resetSemuaGridRealtime() {
   if (!isDataLoaded) return;
-  if (confirm("⚠️ PERINGATAN: HAPUS SEMUA FOTO & LAPORAN HARI INI?\n\nTindakan ini akan mengosongkan data seluruh 20 toko dari tampilan perangkat dan mengirim perintah reset ke Cloud Pusat.\n\nData semua toko, termasuk toko sendiri maupun toko lain, akan terkena dampaknya.\n\nPastikan tindakan ini memang diperlukan.\n\nApakah Anda yakin ingin menghapus SEMUA foto/laporan hari ini?")) {
-    tampilStatus("🗑️ Mengosongkan data...", "info");
-    listTokoData.forEach(toko => { localStorage.removeItem(`upload_${toko.kode}`); });
-
-    try {
-      await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reset" }) });
-    } catch(err) { console.error(err); }
-
+  if (!confirm("⚠️ PERINGATAN: HAPUS SEMUA FOTO & LAPORAN HARI INI?\n\nTindakan ini akan mengosongkan data seluruh 20 toko dari Supabase dan Cloud Pusat lama.\n\nData semua toko, termasuk toko sendiri maupun toko lain, akan terkena dampaknya.\n\nPastikan tindakan ini memang diperlukan.\n\nApakah Anda yakin ingin menghapus SEMUA foto/laporan hari ini?")) return;
+  tampilStatus("🗑️ Menghapus seluruh laporan hari ini dari Supabase...", "info");
+  try {
+    const date = tanggalLokalISO();
+    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path&report_date=eq.${date}`);
+    const paths = (rows || []).map(row => row.storage_path).filter(Boolean);
+    if (paths.length) {
+      await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prefixes: paths })
+      });
+    }
+    await supabaseFetch(`/rest/v1/daily_activity_reports?report_date=eq.${date}`, { method: "DELETE" });
+    // Hapus juga salinan lokal pada perangkat ini.
+    listTokoData.forEach(toko => localStorage.removeItem(`upload_${toko.kode}`));
+    // Perintah reset lama dipertahankan sebagai sinkronisasi cadangan.
+    try { await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reset" }) }); } catch (legacyErr) { console.warn(legacyErr); }
     renderGridVisual();
     updateDashboardStats();
-    tampilStatus("✅ Data Berhasil Dikosongkan.", "success");
-    setTimeout(() => { document.getElementById("status").style.display = "none"; }, 2000);
+    tampilStatus("✅ Seluruh laporan dan foto hari ini berhasil dihapus dari Supabase.", "success");
+  } catch (err) {
+    console.error("Reset Supabase:", err);
+    tampilStatus("❌ Penghapusan gagal di Supabase. Data tidak dinyatakan terhapus. " + err.message, "error");
   }
 }
 
@@ -978,6 +1041,11 @@ async function kirimFotoDanBagikanWhatsApp() {
   }
 
   const finalCollage = await buatKolaseThumbnail(base64Collection);
+  if (!finalCollage) {
+    tombol.disabled = false;
+    tampilStatus("❌ Kolase foto gagal dibuat. Silakan coba pilih foto kembali.", "error");
+    return;
+  }
 
   const payload = {
     kodeToko: kodeToko,
@@ -988,21 +1056,49 @@ async function kirimFotoDanBagikanWhatsApp() {
     gps: currentGPS
   };
 
-  localStorage.setItem(`upload_${kodeToko}`, JSON.stringify({
-    status: "Sukses",
-    jumlah: files.length,
-    collageImg: finalCollage
-  }));
-
   try {
-    await fetch(API, {
+    const date = tanggalLokalISO();
+    const storagePath = `${date}/${kodeToko}_${Date.now()}.jpg`;
+    const imageBlob = await (await fetch(finalCollage)).blob();
+    await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${storagePath}`, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      headers: { "Content-Type": "image/jpeg", "x-upsert": "true" },
+      body: imageBlob
     });
-  } catch(err) {
-    console.log("Network warning:", err);
+    const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${storagePath}`;
+    await supabaseFetch("/rest/v1/daily_activity_reports?on_conflict=report_date%2Ckode_toko", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        report_date: date,
+        kode_toko: kodeToko,
+        nama_toko: namaToko,
+        jumlah_foto: files.length,
+        collage_url: publicUrl,
+        storage_path: storagePath,
+        gps: currentGPS,
+        catatan: ""
+      })
+    });
+
+    // Simpan cache lokal setelah Supabase mengonfirmasi penyimpanan.
+    localStorage.setItem(`upload_${kodeToko}`, JSON.stringify({
+      status: "Sukses", jumlah: files.length, collageImg: publicUrl
+    }));
+
+    // Apps Script lama tetap menerima salinan selama masa transisi.
+    try {
+      await fetch(API, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (legacyErr) { console.warn("Apps Script backup warning:", legacyErr); }
+  } catch (err) {
+    console.error("Upload Supabase gagal:", err);
+    tombol.disabled = false;
+    tampilStatus("❌ Foto belum tersimpan ke Supabase. Periksa pengaturan SQL/Storage lalu coba lagi. " + err.message, "error");
+    return;
   }
 
   tombol.disabled = false;

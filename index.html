@@ -397,8 +397,7 @@ select {
     <button class="tab-btn active" onclick="gantiTab('input', this)">📝 Input Laporan</button>
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
   </div>
-  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">
-    <div id="step-1-container">
+  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
       <select id="toko" onchange="validasiPilihToko()" disabled>
         <option value="">-- Harap Tarik Data Terlebih Dahulu --</option>
@@ -734,7 +733,7 @@ function renderPreviewFiles() {
 
 async function resetSemuaGridRealtime() {
   if (!isDataLoaded) return;
-  if (!confirm("⚠️ PERINGATAN: HAPUS SEMUA FOTO & LAPORAN HARI INI?\n\nTindakan ini akan mengosongkan data seluruh 20 toko dari Supabase dan Cloud Pusat lama.\n\nData semua toko, termasuk toko sendiri maupun toko lain, akan terkena dampaknya.\n\nPastikan tindakan ini memang diperlukan.\n\nApakah Anda yakin ingin menghapus SEMUA foto/laporan hari ini?")) return;
+  if (!confirm("⚠️ PERINGATAN: HAPUS SEMUA FOTO & LAPORAN HARI INI?\n\nTindakan ini akan mengosongkan data seluruh 20 toko dari Supabase.\n\nData semua toko, termasuk toko sendiri maupun toko lain, akan terkena dampaknya.\n\nPastikan tindakan ini memang diperlukan.\n\nApakah Anda yakin ingin menghapus SEMUA foto/laporan hari ini?")) return;
   tampilStatus("🗑️ Menghapus seluruh laporan hari ini dari Supabase...", "info");
   try {
     const date = tanggalLokalISO();
@@ -798,7 +797,6 @@ function gambarKeCanvasKecil(ctx, imgs) {
     validImgs.forEach((img, i) => { if (i < 9) { ctx.drawImage(img, (i % 3) * 100, Math.floor(i / 3) * 100, 100, 100); } });
   }
 }
-
 async function hapusLaporanToko(kodeToko, namaToko) {
   if (!isDataLoaded) return;  const labelToko = `${kodeToko} / ${namaToko}`;
   if (!confirm(`⚠️ HAPUS FOTO LAPORAN TOKO ${labelToko}?\n\nFoto dan laporan toko ini akan dihapus dari Supabase dan tidak lagi tampil pada dashboard semua perangkat.\n\nToko lain tidak akan terhapus.\n\nApakah Anda yakin ingin melanjutkan?`)) return;

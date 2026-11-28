@@ -397,7 +397,6 @@ select {
     <button class="tab-btn active" onclick="gantiTab('input', this)">📝 Input Laporan</button>
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
   </div>
-
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->
   <div id="tab-input" class="tab-content active">
     <div id="step-1-container">
@@ -485,7 +484,6 @@ select {
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbziJIW5OliFsGpVlVaojRXp64BK2_SA3jvi6guPifx3sQFUndA7mhEuHsyp_GVcx-ec/exec";
 const SUPABASE_URL = "https://tncwepcxjjgiezuawqyv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_5L7pQUvOOo-QrgSJaNcFuw_EZ7CkYa2";
 const SUPABASE_BUCKET = "daily-activity-photos";
@@ -541,7 +539,7 @@ async function sinkronisasiDataSupabase(tampilkanPesan = true) {
     return true;
   } catch (err) {
     console.error("Supabase sync:", err);
-    if (tampilkanPesan) tampilStatus("⚠️ Supabase belum siap. Mencoba Cloud Pusat lama...", "info");
+    if (tampilkanPesan) tampilStatus("❌ Gagal terhubung ke Supabase. Periksa koneksi lalu tekan sinkronisasi kembali. " + err.message, "error");
     return false;
   }
 }
@@ -607,40 +605,8 @@ window.addEventListener("DOMContentLoaded", () => {
 async function sinkronisasiDataManual() {
   const berhasil = await sinkronisasiDataSupabase(true);
   if (berhasil) return;
-  // Fallback sementara: data lama tetap dapat dibaca dari Apps Script bila Supabase belum dikonfigurasi.
-  const oldScript = document.getElementById("jsonp-sync-script");
-  if (oldScript) oldScript.remove();
-  const script = document.createElement("script");
-  script.id = "jsonp-sync-script";
-  script.src = `${API}?callback=terimaDataCloudManual&t=${Date.now()}`;
-  document.body.appendChild(script);
+  tampilStatus("❌ Sinkronisasi Supabase gagal. Data tidak dialihkan ke penyimpanan lama.", "error");
 }
-
-window.terimaDataCloudManual = function(result) {
-  if (result && result.status === "success" && result.data) {
-    listTokoData.forEach(toko => { localStorage.removeItem(`upload_${toko.kode}`); });
-
-    result.data.forEach(item => {
-      if (item.kodeToko && item.collageImg) {
-        localStorage.setItem(`upload_${item.kodeToko}`, JSON.stringify({
-          status: "Sukses",
-          jumlah: parseInt(item.jumlah) || 1,
-          collageImg: item.collageImg
-        }));
-      }
-    });
-
-    isDataLoaded = true;
-    bukaKunciAplikasi();
-
-    renderGridVisual();
-    updateDashboardStats();
-    tampilStatus("✅ Data Berhasil Disinkronkan Real-Time!", "success");
-    setTimeout(() => { document.getElementById("status").style.display = "none"; }, 2000);
-  } else {
-    tampilStatus("⚠️ Gagal menarik data dari server. Cek koneksi.", "error");
-  }
-};
 
 function bukaKunciAplikasi() {
   const btnTarik = document.getElementById("btn-tarik-cloud");
@@ -775,8 +741,6 @@ async function resetSemuaGridRealtime() {
     await supabaseFetch(`/rest/v1/daily_activity_reports?report_date=eq.${date}`, { method: "DELETE" });
     // Hapus juga salinan lokal pada perangkat ini.
     listTokoData.forEach(toko => localStorage.removeItem(`upload_${toko.kode}`));
-    // Perintah reset lama dipertahankan sebagai sinkronisasi cadangan.
-    try { await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reset" }) }); } catch (legacyErr) { console.warn(legacyErr); }
     renderGridVisual();
     updateDashboardStats();
     tampilStatus("✅ Seluruh laporan dan foto hari ini berhasil dihapus dari Supabase.", "success");
@@ -797,8 +761,7 @@ async function buatKolaseThumbnail(base64List) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, 300, 300);
 
-    let loadedCount = 0;
-    const imgObjects = [];
+    let loadedCount = 0;    const imgObjects = [];
 
     base64List.forEach((b64, idx) => {
       const img = new Image();
@@ -1133,14 +1096,7 @@ async function kirimFotoDanBagikanWhatsApp() {
       status: "Sukses", jumlah: files.length, collageImg: publicUrl
     }));
 
-    // Apps Script lama tetap menerima salinan selama masa transisi.
-    try {
-      await fetch(API, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-    } catch (legacyErr) { console.warn("Apps Script backup warning:", legacyErr); }
+
   } catch (err) {
     console.error("Upload Supabase gagal:", err);
     tombol.disabled = false;

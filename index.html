@@ -397,8 +397,7 @@ select {
     <button class="tab-btn active" onclick="gantiTab('input', this)">📝 Input Laporan</button>
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
   </div>
-  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->
-  <div id="tab-input" class="tab-content active">
+  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">
     <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
       <select id="toko" onchange="validasiPilihToko()" disabled>
@@ -507,6 +506,16 @@ async function supabaseFetch(path, options = {}) {
   if (response.status === 204) return null;
   const text = await response.text();
   return text ? JSON.parse(text) : null;
+}
+
+async function hapusObjekStorage(paths) {
+  const uniquePaths = [...new Set((paths || []).filter(Boolean))];
+  if (!uniquePaths.length) return;
+  await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: uniquePaths })
+  });
 }
 
 function terapkanLaporanKePerangkat(rows) {
@@ -731,13 +740,7 @@ async function resetSemuaGridRealtime() {
     const date = tanggalLokalISO();
     const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path,photo_paths&report_date=eq.${date}`);
     const paths = (rows || []).flatMap(row => [row.storage_path, ...(row.photo_paths || [])]).filter(Boolean);
-    if (paths.length) {
-      await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prefixes: paths })
-      });
-    }
+    await hapusObjekStorage(paths);
     await supabaseFetch(`/rest/v1/daily_activity_reports?report_date=eq.${date}`, { method: "DELETE" });
     // Hapus juga salinan lokal pada perangkat ini.
     listTokoData.forEach(toko => localStorage.removeItem(`upload_${toko.kode}`));
@@ -797,8 +800,7 @@ function gambarKeCanvasKecil(ctx, imgs) {
 }
 
 async function hapusLaporanToko(kodeToko, namaToko) {
-  if (!isDataLoaded) return;
-  const labelToko = `${kodeToko} / ${namaToko}`;
+  if (!isDataLoaded) return;  const labelToko = `${kodeToko} / ${namaToko}`;
   if (!confirm(`⚠️ HAPUS FOTO LAPORAN TOKO ${labelToko}?\n\nFoto dan laporan toko ini akan dihapus dari Supabase dan tidak lagi tampil pada dashboard semua perangkat.\n\nToko lain tidak akan terhapus.\n\nApakah Anda yakin ingin melanjutkan?`)) return;
 
   tampilStatus(`🗑️ Menghapus laporan toko ${labelToko}...`, "info");
@@ -806,13 +808,7 @@ async function hapusLaporanToko(kodeToko, namaToko) {
     const date = tanggalLokalISO();
     const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path,photo_paths&report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`);
     const paths = (rows || []).flatMap(row => [row.storage_path, ...(row.photo_paths || [])]).filter(Boolean);
-    if (paths.length) {
-      await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prefixes: paths })
-      });
-    }
+    await hapusObjekStorage(paths);
     await supabaseFetch(`/rest/v1/daily_activity_reports?report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`, {
       method: "DELETE"
     });
@@ -1053,17 +1049,29 @@ async function kirimFotoDanBagikanWhatsApp() {
     gps: currentGPS
   };
 
+  const date = tanggalLokalISO();
+  const stamp = Date.now();
+  const storagePath = `${date}/${kodeToko}_kolase_${stamp}.jpg`;
+  const photoPaths = [];
+  const uploadedPaths = [];
+  let laporanTersimpan = false;
+
   try {
-    const date = tanggalLokalISO();
-    const stamp = Date.now();
-    const storagePath = `${date}/${kodeToko}_kolase_${stamp}.jpg`;
+    // Ambil referensi file lama terlebih dahulu agar dapat dibersihkan setelah
+    // laporan baru berhasil tersimpan tanpa mengganggu laporan yang aktif.
+    const laporanLama = await supabaseFetch(
+      `/rest/v1/daily_activity_reports?select=storage_path,photo_paths&report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`
+    );
+    const pathLama = (laporanLama || []).flatMap(row => [row.storage_path, ...(row.photo_paths || [])]).filter(Boolean);
+
     const imageBlob = await (await fetch(finalCollage)).blob();
     await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${storagePath}`, {
       method: "POST",
       headers: { "Content-Type": "image/jpeg", "x-upsert": "true" },
       body: imageBlob
     });
-    const photoPaths = [];
+    uploadedPaths.push(storagePath);
+
     for (let i = 0; i < base64Collection.length; i++) {
       const photoPath = `${date}/${kodeToko}_foto${i+1}_${stamp}.jpg`;
       const photoBlob = await (await fetch(base64Collection[i])).blob();
@@ -1073,7 +1081,9 @@ async function kirimFotoDanBagikanWhatsApp() {
         body: photoBlob
       });
       photoPaths.push(photoPath);
+      uploadedPaths.push(photoPath);
     }
+
     const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${storagePath}`;
     await supabaseFetch("/rest/v1/daily_activity_reports?on_conflict=report_date%2Ckode_toko", {
       method: "POST",
@@ -1090,17 +1100,30 @@ async function kirimFotoDanBagikanWhatsApp() {
         catatan: ""
       })
     });
+    laporanTersimpan = true;
+
+    // Bersihkan file laporan sebelumnya hanya setelah data baru tersimpan.
+    const fileLamaTidakDipakai = pathLama.filter(path => !uploadedPaths.includes(path));
+    try {
+      await hapusObjekStorage(fileLamaTidakDipakai);
+    } catch (cleanupError) {
+      console.warn("Laporan baru tersimpan, tetapi file lama belum seluruhnya terhapus:", cleanupError);
+    }
 
     // Simpan cache lokal setelah Supabase mengonfirmasi penyimpanan.
     localStorage.setItem(`upload_${kodeToko}`, JSON.stringify({
       status: "Sukses", jumlah: files.length, collageImg: publicUrl
     }));
-
-
   } catch (err) {
     console.error("Upload Supabase gagal:", err);
+    // Jika upload sebagian gagal sebelum laporan tersimpan, hapus file baru
+    // yang sempat terunggah dan pertahankan laporan lama.
+    if (!laporanTersimpan) {
+      try { await hapusObjekStorage(uploadedPaths); }
+      catch (cleanupError) { console.warn("Pembersihan file upload sementara gagal:", cleanupError); }
+    }
     tombol.disabled = false;
-    tampilStatus("❌ Foto belum tersimpan ke Supabase. Periksa pengaturan SQL/Storage lalu coba lagi. " + err.message, "error");
+    tampilStatus("❌ Foto belum tersimpan ke Supabase. Periksa koneksi lalu coba lagi. " + err.message, "error");
     return;
   }
 

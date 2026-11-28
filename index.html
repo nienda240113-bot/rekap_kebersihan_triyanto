@@ -763,8 +763,8 @@ async function resetSemuaGridRealtime() {
   tampilStatus("🗑️ Menghapus seluruh laporan hari ini dari Supabase...", "info");
   try {
     const date = tanggalLokalISO();
-    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path&report_date=eq.${date}`);
-    const paths = (rows || []).map(row => row.storage_path).filter(Boolean);
+    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path,photo_paths&report_date=eq.${date}`);
+    const paths = (rows || []).flatMap(row => [row.storage_path, ...(row.photo_paths || [])]).filter(Boolean);
     if (paths.length) {
       await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
         method: "DELETE",
@@ -841,8 +841,8 @@ async function hapusLaporanToko(kodeToko, namaToko) {
   tampilStatus(`🗑️ Menghapus laporan toko ${labelToko}...`, "info");
   try {
     const date = tanggalLokalISO();
-    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path&report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`);
-    const paths = (rows || []).map(row => row.storage_path).filter(Boolean);
+    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path,photo_paths&report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`);
+    const paths = (rows || []).flatMap(row => [row.storage_path, ...(row.photo_paths || [])]).filter(Boolean);
     if (paths.length) {
       await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
         method: "DELETE",
@@ -1092,13 +1092,25 @@ async function kirimFotoDanBagikanWhatsApp() {
 
   try {
     const date = tanggalLokalISO();
-    const storagePath = `${date}/${kodeToko}_${Date.now()}.jpg`;
+    const stamp = Date.now();
+    const storagePath = `${date}/${kodeToko}_kolase_${stamp}.jpg`;
     const imageBlob = await (await fetch(finalCollage)).blob();
     await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${storagePath}`, {
       method: "POST",
       headers: { "Content-Type": "image/jpeg", "x-upsert": "true" },
       body: imageBlob
     });
+    const photoPaths = [];
+    for (let i = 0; i < base64Collection.length; i++) {
+      const photoPath = `${date}/${kodeToko}_foto${i+1}_${stamp}.jpg`;
+      const photoBlob = await (await fetch(base64Collection[i])).blob();
+      await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${photoPath}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg", "x-upsert": "true" },
+        body: photoBlob
+      });
+      photoPaths.push(photoPath);
+    }
     const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${storagePath}`;
     await supabaseFetch("/rest/v1/daily_activity_reports?on_conflict=report_date%2Ckode_toko", {
       method: "POST",
@@ -1110,6 +1122,7 @@ async function kirimFotoDanBagikanWhatsApp() {
         jumlah_foto: files.length,
         collage_url: publicUrl,
         storage_path: storagePath,
+        photo_paths: photoPaths,
         gps: currentGPS,
         catatan: ""
       })

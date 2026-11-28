@@ -833,6 +833,36 @@ function gambarKeCanvasKecil(ctx, imgs) {
   }
 }
 
+async function hapusLaporanToko(kodeToko, namaToko) {
+  if (!isDataLoaded) return;
+  const labelToko = `${kodeToko} / ${namaToko}`;
+  if (!confirm(`⚠️ HAPUS FOTO LAPORAN TOKO ${labelToko}?\n\nFoto dan laporan toko ini akan dihapus dari Supabase dan tidak lagi tampil pada dashboard semua perangkat.\n\nToko lain tidak akan terhapus.\n\nApakah Anda yakin ingin melanjutkan?`)) return;
+
+  tampilStatus(`🗑️ Menghapus laporan toko ${labelToko}...`, "info");
+  try {
+    const date = tanggalLokalISO();
+    const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=storage_path&report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`);
+    const paths = (rows || []).map(row => row.storage_path).filter(Boolean);
+    if (paths.length) {
+      await supabaseFetch(`/storage/v1/object/${SUPABASE_BUCKET}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prefixes: paths })
+      });
+    }
+    await supabaseFetch(`/rest/v1/daily_activity_reports?report_date=eq.${date}&kode_toko=eq.${encodeURIComponent(kodeToko)}`, {
+      method: "DELETE"
+    });
+    localStorage.removeItem(`upload_${kodeToko}`);
+    renderGridVisual();
+    updateDashboardStats();
+    tampilStatus(`✅ Foto dan laporan toko ${labelToko} berhasil dihapus.`, "success");
+  } catch (err) {
+    console.error("Hapus laporan toko:", err);
+    tampilStatus("❌ Gagal menghapus laporan toko dari Supabase. " + err.message, "error");
+  }
+}
+
 function renderGridVisual() {
   const container = document.getElementById("grid-visual-20");
   container.innerHTML = "";
@@ -860,11 +890,15 @@ function renderGridVisual() {
       rekapTeksWA += `⏳ *${toko.id}. ${toko.kode}/${toko.nama}*: Belum\n`;
     }
 
+    const tombolHapus = dataUpload.status === "Sukses"
+      ? `<button type="button" title="Hapus foto dan laporan toko ini" style="margin-top:3px;padding:3px 5px;border:0;border-radius:4px;background:#fff1f0;color:#cf1322;font-size:8px;font-weight:bold;cursor:pointer;" onclick="event.stopPropagation(); hapusLaporanToko('${toko.kode}','${toko.nama}')">🗑️ Hapus</button>`
+      : "";
     card.innerHTML = `
       <div class="canvas-wrapper">${imgWrapperHtml}</div>
       <div class="info">
         <div class="name">${toko.id}. ${toko.kode}/${toko.nama}</div>
         <div class="status">${statusText}</div>
+        ${tombolHapus}
       </div>
     `;
     container.appendChild(card);

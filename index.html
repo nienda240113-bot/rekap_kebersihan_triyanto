@@ -667,6 +667,9 @@ function tambahFotoAkumulasi(inputElement) {
 }
 
 function hapusFotoItem(index) {
+  if (index < 0 || index >= globalSelectedFiles.length) return;
+  const nomorFoto = index + 1;
+  if (!confirm(`⚠️ HAPUS FOTO TERPILIH?\n\nFoto nomor ${nomorFoto} akan dihapus dari daftar foto yang BELUM di-upload.\n\nFoto laporan yang sudah tersimpan di Cloud tidak terpengaruh.\n\nLanjutkan menghapus foto ini?`)) return;
   globalSelectedFiles.splice(index, 1);
   renderPreviewFiles();
 }
@@ -705,7 +708,7 @@ function renderPreviewFiles() {
 
 async function resetSemuaGridRealtime() {
   if (!isDataLoaded) return;
-  if (confirm("⚠️ Yakin ingin mereset seluruh data laporan hari ini?")) {
+  if (confirm("⚠️ PERINGATAN: HAPUS SEMUA FOTO & LAPORAN HARI INI?\n\nTindakan ini akan mengosongkan data seluruh 20 toko dari tampilan perangkat dan mengirim perintah reset ke Cloud Pusat.\n\nData semua toko, termasuk toko sendiri maupun toko lain, akan terkena dampaknya.\n\nPastikan tindakan ini memang diperlukan.\n\nApakah Anda yakin ingin menghapus SEMUA foto/laporan hari ini?")) {
     tampilStatus("🗑️ Mengosongkan data...", "info");
     listTokoData.forEach(toko => { localStorage.removeItem(`upload_${toko.kode}`); });
 

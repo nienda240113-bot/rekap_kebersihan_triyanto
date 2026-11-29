@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" role="img" aria-labelledby="t d"><title id="t">Alfamart</title><desc id="d">Logo Alfamart dengan tulisan biru dan merah serta garis merah dan kuning.</desc><defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f7f8fb"/></linearGradient></defs><rect x="8" y="8" width="624" height="214" rx="48" fill="url(#shine)" stroke="#e8edf4" stroke-width="4"/><text x="48" y="137" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="900" letter-spacing="-7" fill="#07549b">Alfa</text><text x="286" y="137" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="900" font-style="italic" letter-spacing="-6" fill="#d51f2b">mart</text><path d="M48 158 H585 Q596 158 590 170 L580 183 H48 Q40 183 43 173Z" fill="#d51f2b"/><path d="M48 190 H580 Q590 190 583 200 L576 207 H48Z" fill="#f5c51b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+<title id="title">Logo Alfamart</title><desc id="desc">Logo Alfamart pada latar merah, panel putih, tulisan Alfa biru dan mart merah, dengan garis merah dan kuning.</desc>
+<rect width="640" height="640" fill="#d91f2b"/>
+<path d="M144 230 Q144 205 185 205 H565 V365 Q565 425 510 425 H144 Z" fill="#fff"/>
+<text x="178" y="315" font-family="Arial Rounded MT Bold,Trebuchet MS,Arial,sans-serif" font-size="111" font-weight="900" letter-spacing="-7" fill="#07549b">Alfa</text>
+<text x="351" y="315" font-family="Arial Rounded MT Bold,Trebuchet MS,Arial,sans-serif" font-size="111" font-weight="900" font-style="italic" letter-spacing="-7" fill="#d51f2b">mart</text>
+<path d="M180 337 H525 Q540 337 532 355 L525 367 H180 Q168 367 174 352Z" fill="#d51f2b"/>
+<path d="M180 374 H525 Q540 374 531 387 L525 393 H180Z" fill="#f4c51b"/>
+</svg>

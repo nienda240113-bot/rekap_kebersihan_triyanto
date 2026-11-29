@@ -889,6 +889,18 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 .assistant-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #9a8bff;background:#102b4d;border-radius:8px}
 @media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.assistant-filter{grid-template-columns:1fr}.assistant-filter label{grid-column:auto}.assistant-filter button{width:100%}}
 
+
+/* ===== Stage 8: cloud health and sync status center ===== */
+.tab-menu{grid-template-columns:repeat(9,minmax(0,1fr))}
+.cloud-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(53,218,225,.3),transparent 38%),linear-gradient(135deg,#071a35,#10416e 65%,#087f9b);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.cloud-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.cloud-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloud-sync-button{border:0;border-radius:11px;padding:12px;background:linear-gradient(135deg,#54e0b0,#20a87c);color:#052b20;font-size:10px;font-weight:900}
+.cloud-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.cloud-status-card{display:flex;flex-direction:column;gap:4px;padding:13px;border-radius:15px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff}.cloud-status-icon{font-size:17px}.cloud-status-label{font-size:9px;color:#9bb8d7}.cloud-status-card strong{font-size:17px;color:#6de2ef}.cloud-status-card small{font-size:8px;color:#8daecc;line-height:1.4}
+.cloud-panel{padding:14px;border-radius:16px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff;margin-bottom:11px}.cloud-panel-heading{margin-bottom:10px}.cloud-panel-heading h4{font-size:13px;margin:0}
+.cloud-history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(150,190,225,.14);font-size:9px;color:#a9c3df}.cloud-history-row:last-child{border-bottom:0}.cloud-history-row strong{text-align:right;color:#edf7ff;font-size:9px;max-width:60%;overflow-wrap:anywhere}
+.cloud-diagnostic{padding:10px;border-radius:10px;background:rgba(255,255,255,.055);font-size:9px;color:#a9c3df;line-height:1.5;overflow-wrap:anywhere}.cloud-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.cloud-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -922,6 +934,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('analysis', this)">📈 Analisis & Ekspor</button>
     <button class="tab-btn" onclick="gantiTab('compare', this)">↔️ Banding Foto</button>
     <button class="tab-btn" onclick="gantiTab('assistant', this)">🤖 Asisten Area</button>
+    <button class="tab-btn" onclick="gantiTab('cloud', this)">☁️ Status Cloud</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -1149,6 +1162,25 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <p class="assistant-note">Versi ini memakai analisis otomatis berbasis aturan dan data. Belum menggunakan model AI generatif. Integrasi AI generatif akan membutuhkan backend aman dan konfigurasi kunci API di sisi server.</p>
   </div>
 
+  <div id="tab-cloud" class="tab-content">
+    <section class="cloud-hero">
+      <div class="monitor-eyebrow">CLOUD SYSTEM HEALTH</div>
+      <h4>☁️ Pusat Status Cloud</h4>
+      <p>Pantau koneksi internet, Supabase, sinkronisasi laporan, dan penyimpanan foto.</p>
+      <div class="cloud-actions"><button type="button" class="monitor-refresh" id="cloud-check-button" onclick="periksaStatusCloud(true)">↻ Periksa Koneksi</button><button type="button" class="cloud-sync-button" onclick="sinkronkanDariPusatCloud()">⟳ Sinkronkan Sekarang</button></div>
+      <div id="cloud-overall-state" class="monitor-state">Status belum diperiksa.</div>
+    </section>
+    <div class="cloud-status-grid">
+      <article class="cloud-status-card"><span class="cloud-status-icon">🌐</span><span class="cloud-status-label">Internet</span><strong id="cloud-internet">—</strong><small id="cloud-internet-detail">Memeriksa perangkat</small></article>
+      <article class="cloud-status-card"><span class="cloud-status-icon">☁️</span><span class="cloud-status-label">Supabase API</span><strong id="cloud-api">—</strong><small id="cloud-api-detail">Belum diperiksa</small></article>
+      <article class="cloud-status-card"><span class="cloud-status-icon">🔄</span><span class="cloud-status-label">Sinkronisasi</span><strong id="cloud-sync-state">—</strong><small id="cloud-sync-detail">Belum ada data</small></article>
+      <article class="cloud-status-card"><span class="cloud-status-icon">📷</span><span class="cloud-status-label">Upload Foto</span><strong id="cloud-upload-state">—</strong><small id="cloud-upload-detail">Belum ada upload</small></article>
+    </div>
+    <section class="cloud-panel"><div class="cloud-panel-heading"><span class="monitor-eyebrow">LAST ACTIVITY</span><h4>Riwayat Aktivitas Cloud</h4></div><div class="cloud-history-row"><span>Sinkronisasi terakhir</span><strong id="cloud-last-sync">Belum tersedia</strong></div><div class="cloud-history-row"><span>Upload terakhir</span><strong id="cloud-last-upload">Belum tersedia</strong></div><div class="cloud-history-row"><span>Status data lokal</span><strong id="cloud-local-state">Belum diketahui</strong></div><div class="cloud-history-row"><span>Browser</span><strong id="cloud-browser-state">—</strong></div></section>
+    <section class="cloud-panel"><div class="cloud-panel-heading"><span class="monitor-eyebrow">DIAGNOSTICS</span><h4>Pesan Sistem Terakhir</h4></div><div id="cloud-last-error" class="cloud-diagnostic">Tidak ada pesan error yang tercatat.</div></section>
+    <p class="cloud-note">Status koneksi diperiksa dengan permintaan baca ringan ke Supabase. Indikator ini tidak mengubah data laporan maupun foto.</p>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1233,6 +1265,7 @@ async function sinkronisasiDataSupabase(tampilkanPesan = true) {
     const date = tanggalLokalISO();
     const rows = await supabaseFetch(`/rest/v1/daily_activity_reports?select=*&report_date=eq.${date}&order=updated_at.desc`);
     terapkanLaporanKePerangkat(rows || []);
+    setCloudSyncResult(true);
     if (tampilkanPesan) {
       tampilStatus("✅ Data berhasil disinkronkan dari Supabase!", "success");
       setTimeout(() => { const el=document.getElementById("status"); if(el) el.style.display="none"; }, 2000);
@@ -1240,6 +1273,7 @@ async function sinkronisasiDataSupabase(tampilkanPesan = true) {
     return true;
   } catch (err) {
     console.error("Supabase sync:", err);
+    setCloudSyncResult(false,err.message||"Sinkronisasi gagal.");
     catatNotifikasiSistem("Sinkronisasi Supabase gagal",err.message||"Koneksi cloud tidak tersedia.","error");
     if (tampilkanPesan) tampilStatus("❌ Gagal terhubung ke Supabase. Periksa koneksi lalu tekan sinkronisasi kembali. " + err.message, "error");
     return false;
@@ -1280,6 +1314,8 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  updateCloudStatusUI();
+
   const assistantDate = document.getElementById("assistant-date");
   if (assistantDate) assistantDate.value = tanggalLokalISO();
 
@@ -1386,6 +1422,7 @@ function gantiTab(tabName, el) {
   if (tabName === "analysis") { const btn=document.getElementById("analysis-load"); if(btn&&!analysisRowsAktif.length) muatAnalisisLaporan(); }
   if (tabName === "compare") { /* pilih toko dan tanggal sebelum memuat */ }
   if (tabName === "assistant") { /* ringkasan dimuat saat tombol ditekan */ }
+  if (tabName === "cloud") { updateCloudStatusUI(); periksaStatusCloud(false); }
 }
 
 function validasiPilihToko() {
@@ -1644,6 +1681,73 @@ function updateDashboardStats() {
 
 
 
+
+
+/* ===== Stage 8: cloud health and sync status ===== */
+let cloudLastSyncAt=localStorage.getItem("cloud_last_sync_at")||"";
+let cloudLastSyncOk=localStorage.getItem("cloud_last_sync_ok");
+let cloudLastUploadAt=localStorage.getItem("cloud_last_upload_at")||"";
+let cloudLastUploadOk=localStorage.getItem("cloud_last_upload_ok");
+let cloudLastError=localStorage.getItem("cloud_last_error")||"";
+function formatCloudTime(value){if(!value)return"Belum tersedia";const d=new Date(value);return isNaN(d.getTime())?"Belum tersedia":d.toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+function updateCloudStatusUI(){
+ const online=navigator.onLine;
+ document.getElementById("cloud-internet").textContent=online?"ONLINE":"OFFLINE";
+ document.getElementById("cloud-internet-detail").textContent=online?"Perangkat terhubung ke jaringan":"Tidak ada koneksi internet";
+ document.getElementById("cloud-sync-state").textContent=cloudLastSyncOk==="true"?"BERHASIL":cloudLastSyncOk==="false"?"GAGAL":"BELUM";
+ document.getElementById("cloud-sync-detail").textContent=cloudLastSyncAt?formatCloudTime(cloudLastSyncAt):"Belum ada sinkronisasi";
+ document.getElementById("cloud-upload-state").textContent=cloudLastUploadOk==="true"?"TERSIMPAN":cloudLastUploadOk==="false"?"GAGAL":"BELUM";
+ document.getElementById("cloud-upload-detail").textContent=cloudLastUploadAt?formatCloudTime(cloudLastUploadAt):"Belum ada upload";
+ document.getElementById("cloud-last-sync").textContent=formatCloudTime(cloudLastSyncAt);
+ document.getElementById("cloud-last-upload").textContent=formatCloudTime(cloudLastUploadAt);
+ document.getElementById("cloud-local-state").textContent=isDataLoaded?"Data toko sudah dimuat":"Data belum dimuat";
+ document.getElementById("cloud-browser-state").textContent=navigator.userAgent.includes("Android")?"Android":navigator.userAgent.includes("iPhone")||navigator.userAgent.includes("iPad")?"iOS":"Browser / Desktop";
+ document.getElementById("cloud-last-error").textContent=cloudLastError||"Tidak ada pesan error yang tercatat.";
+ const overall=document.getElementById("cloud-overall-state");
+ overall.textContent=!online?"⚠️ Perangkat sedang offline.":cloudLastSyncOk==="false"||cloudLastUploadOk==="false"?"⚠️ Ada aktivitas cloud yang gagal. Periksa diagnostik.":cloudLastSyncOk==="true"?"✓ Sinkronisasi terakhir berhasil.":"Koneksi perlu diperiksa.";
+ overall.className="monitor-state"+(!online||cloudLastSyncOk==="false"||cloudLastUploadOk==="false"?" error":cloudLastSyncOk==="true"?" success":"");
+}
+function setCloudSyncResult(ok,error=""){
+ cloudLastSyncAt=new Date().toISOString();cloudLastSyncOk=String(!!ok);
+ localStorage.setItem("cloud_last_sync_at",cloudLastSyncAt);localStorage.setItem("cloud_last_sync_ok",cloudLastSyncOk);
+ if(error){cloudLastError=error;localStorage.setItem("cloud_last_error",error);}
+ else if(ok){cloudLastError="";localStorage.removeItem("cloud_last_error");}
+ updateCloudStatusUI();
+}
+function setCloudUploadResult(ok,error=""){
+ cloudLastUploadAt=new Date().toISOString();cloudLastUploadOk=String(!!ok);
+ localStorage.setItem("cloud_last_upload_at",cloudLastUploadAt);localStorage.setItem("cloud_last_upload_ok",cloudLastUploadOk);
+ if(error){cloudLastError=error;localStorage.setItem("cloud_last_error",error);}
+ else if(ok){cloudLastError="";localStorage.removeItem("cloud_last_error");}
+ updateCloudStatusUI();
+}
+async function periksaStatusCloud(showMessage=false){
+ const button=document.getElementById("cloud-check-button");if(button){button.disabled=true;button.textContent="Memeriksa...";}
+ updateCloudStatusUI();
+ try{
+  await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date&limit=1");
+  document.getElementById("cloud-api").textContent="TERHUBUNG";
+  document.getElementById("cloud-api-detail").textContent="Supabase API merespons";
+  cloudLastError="";localStorage.removeItem("cloud_last_error");document.getElementById("cloud-last-error").textContent="Tidak ada pesan error yang tercatat.";
+  if(showMessage){const el=document.getElementById("cloud-overall-state");el.textContent="✓ Koneksi internet dan Supabase berhasil diperiksa.";el.className="monitor-state success";}
+  return true;
+ }catch(err){
+  document.getElementById("cloud-api").textContent="GAGAL";
+  document.getElementById("cloud-api-detail").textContent=err.message;
+  cloudLastError=err.message;localStorage.setItem("cloud_last_error",cloudLastError);
+  document.getElementById("cloud-last-error").textContent=cloudLastError;
+  document.getElementById("cloud-overall-state").textContent="⚠️ Supabase tidak dapat dihubungi.";
+  document.getElementById("cloud-overall-state").className="monitor-state error";
+  return false;
+ }finally{if(button){button.disabled=false;button.textContent="↻ Periksa Koneksi";}}
+}
+async function sinkronkanDariPusatCloud(){
+ const ok=await sinkronisasiDataSupabase(true);
+ await periksaStatusCloud(false);
+ if(ok){const el=document.getElementById("cloud-overall-state");el.textContent="✓ Data laporan berhasil disinkronkan.";el.className="monitor-state success";}
+}
+window.addEventListener("online",()=>{updateCloudStatusUI();if(document.getElementById("tab-cloud")?.classList.contains("active"))periksaStatusCloud(false);});
+window.addEventListener("offline",updateCloudStatusUI);
 
 /* ===== Stage 7: rule-based monitoring assistant ===== */
 let assistantWhatsAppMessage="";
@@ -2176,6 +2280,7 @@ async function kirimFotoDanBagikanWhatsApp() {
       })
     });
     laporanTersimpan = true;
+    setCloudUploadResult(true);
 
     // Bersihkan file laporan sebelumnya hanya setelah data baru tersimpan.
     const fileLamaTidakDipakai = pathLama.filter(path => !uploadedPaths.includes(path));
@@ -2191,6 +2296,7 @@ async function kirimFotoDanBagikanWhatsApp() {
     }));
   } catch (err) {
     console.error("Upload Supabase gagal:", err);
+    setCloudUploadResult(false,err.message||"Upload gagal.");
     // Jika upload sebagian gagal sebelum laporan tersimpan, hapus file baru
     // yang sempat terunggah dan pertahankan laporan lama.
     if (!laporanTersimpan) {

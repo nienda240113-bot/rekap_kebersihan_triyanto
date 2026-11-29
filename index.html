@@ -875,6 +875,20 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 .compare-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px;margin-top:12px}
 @media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-controls{grid-template-columns:1fr}.compare-controls button{grid-column:auto}.compare-columns{grid-template-columns:1fr}}
 
+
+/* ===== Stage 7: smart monitoring assistant and WhatsApp summary ===== */
+.tab-menu{grid-template-columns:repeat(8,minmax(0,1fr))}
+.assistant-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(95,115,255,.34),transparent 38%),linear-gradient(135deg,#071a35,#253e79 65%,#087f9b);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.assistant-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.assistant-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.assistant-filter{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.assistant-filter label{grid-column:1/-1;margin:0;color:#c9e6ff;font-size:10px}.assistant-filter input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}
+.assistant-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.assistant-kpis>div{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid rgba(133,174,225,.2);border-radius:14px;background:#102b4d;color:#a9c3df}.assistant-kpis strong{font-size:23px;color:#6de2ef}.assistant-kpis span{font-size:9px}
+.assistant-panel{padding:14px;border-radius:16px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff;margin-bottom:11px}.assistant-panel-head{margin-bottom:10px}.assistant-panel-head h4{font-size:13px;margin:0}
+.assistant-insights{display:flex;flex-direction:column;gap:8px}.assistant-insight{padding:10px 11px;border-radius:10px;background:rgba(255,255,255,.055);border-left:3px solid #4ccbdc;font-size:10px;line-height:1.5;color:#c6d9ec}.assistant-insight.warning{border-left-color:#ffbf58}.assistant-insight.success{border-left-color:#58dfa8}
+#assistant-whatsapp-text{width:100%;box-sizing:border-box;border:1px solid #345879;border-radius:10px;background:#071a31;color:#eaf5ff;padding:11px;font:11px/1.5 monospace;resize:vertical}
+.assistant-whatsapp-btn{width:100%;margin-top:9px;border:0;border-radius:11px;padding:12px;background:linear-gradient(135deg,#45e0a2,#1eaa79);color:#042b20;font-weight:900;font-size:11px}.assistant-whatsapp-btn:disabled{opacity:.45}
+.assistant-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #9a8bff;background:#102b4d;border-radius:8px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.assistant-filter{grid-template-columns:1fr}.assistant-filter label{grid-column:auto}.assistant-filter button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -907,6 +921,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('notifications', this)">🔔 Notifikasi <span id="notification-nav-count" class="notification-nav-count">0</span></button>
     <button class="tab-btn" onclick="gantiTab('analysis', this)">📈 Analisis & Ekspor</button>
     <button class="tab-btn" onclick="gantiTab('compare', this)">↔️ Banding Foto</button>
+    <button class="tab-btn" onclick="gantiTab('assistant', this)">🤖 Asisten Area</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -1116,6 +1131,24 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <p class="compare-note">Perbandingan menggunakan kolase dan foto asli yang tersedia di Supabase. Foto tidak diubah atau ditimpa oleh fitur ini.</p>
   </div>
 
+  <div id="tab-assistant" class="tab-content">
+    <section class="assistant-hero">
+      <div class="monitor-eyebrow">SMART AREA INTELLIGENCE</div>
+      <h4>🤖 Asisten Monitoring Area</h4>
+      <p>Ringkasan otomatis berdasarkan laporan nyata yang tersimpan di Supabase.</p>
+      <div class="assistant-filter"><label for="assistant-date">Tanggal laporan</label><input type="date" id="assistant-date"><button type="button" class="monitor-refresh" id="assistant-refresh" onclick="muatAsistenMonitoring()">✨ Buat Ringkasan</button></div>
+      <div id="assistant-state" class="monitor-state">Menunggu data laporan.</div>
+    </section>
+    <div class="assistant-kpis">
+      <div><strong id="assistant-sent">—</strong><span>Toko melapor</span></div>
+      <div><strong id="assistant-missing">—</strong><span>Belum melapor</span></div>
+      <div><strong id="assistant-photo-issues">—</strong><span>Perlu foto/GPS</span></div>
+    </div>
+    <section class="assistant-panel"><div class="assistant-panel-head"><span class="monitor-eyebrow">AUTO INSIGHT</span><h4>Ringkasan dan Rekomendasi</h4></div><div id="assistant-insights" class="assistant-insights"><div class="monitor-empty">Tekan Buat Ringkasan untuk memulai.</div></div></section>
+    <section class="assistant-panel"><div class="assistant-panel-head"><span class="monitor-eyebrow">WHATSAPP READY</span><h4>Pesan Monitoring</h4></div><textarea id="assistant-whatsapp-text" rows="10" readonly placeholder="Pesan monitoring akan dibuat berdasarkan data Supabase."></textarea><button type="button" class="assistant-whatsapp-btn" id="assistant-whatsapp" onclick="kirimRingkasanWhatsApp()" disabled>🟢 Buka WhatsApp</button></section>
+    <p class="assistant-note">Versi ini memakai analisis otomatis berbasis aturan dan data. Belum menggunakan model AI generatif. Integrasi AI generatif akan membutuhkan backend aman dan konfigurasi kunci API di sisi server.</p>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1247,6 +1280,9 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const assistantDate = document.getElementById("assistant-date");
+  if (assistantDate) assistantDate.value = tanggalLokalISO();
+
   const compareStore = document.getElementById("compare-store");
   if (compareStore) listTokoData.forEach(t => { const option=document.createElement("option"); option.value=t.kode; option.textContent=t.kode+" / "+t.nama; compareStore.appendChild(option); });
   const compareAfter = document.getElementById("compare-after-date");
@@ -1349,6 +1385,7 @@ function gantiTab(tabName, el) {
   if (tabName === "notifications") renderPusatNotifikasi();
   if (tabName === "analysis") { const btn=document.getElementById("analysis-load"); if(btn&&!analysisRowsAktif.length) muatAnalisisLaporan(); }
   if (tabName === "compare") { /* pilih toko dan tanggal sebelum memuat */ }
+  if (tabName === "assistant") { /* ringkasan dimuat saat tombol ditekan */ }
 }
 
 function validasiPilihToko() {
@@ -1606,6 +1643,51 @@ function updateDashboardStats() {
 
 
 
+
+
+/* ===== Stage 7: rule-based monitoring assistant ===== */
+let assistantWhatsAppMessage="";
+function setAssistantState(message,kind=""){const el=document.getElementById("assistant-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
+async function muatAsistenMonitoring(){
+ const date=document.getElementById("assistant-date").value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){setAssistantState("Pilih tanggal laporan yang valid.","error");return;}
+ const btn=document.getElementById("assistant-refresh");btn.disabled=true;btn.textContent="Menganalisis...";
+ setAssistantState("Menganalisis laporan tersimpan dari Supabase...");
+ try{
+  const rows=await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,gps,catatan&report_date=eq."+encodeURIComponent(date)+"&order=kode_toko.asc");
+  const byCode=new Map((rows||[]).map(r=>[r.kode_toko,r]));
+  const missing=listTokoData.filter(t=>!byCode.has(t.kode));
+  const noPhoto=listTokoData.filter(t=>byCode.has(t.kode)&&(parseInt(byCode.get(t.kode).jumlah_foto,10)||0)===0);
+  const noGps=listTokoData.filter(t=>byCode.has(t.kode)&&!String(byCode.get(t.kode).gps||"").trim());
+  const sent=listTokoData.length-missing.length;
+  document.getElementById("assistant-sent").textContent=sent;document.getElementById("assistant-missing").textContent=missing.length;document.getElementById("assistant-photo-issues").textContent=noPhoto.length+noGps.length;
+  const insights=document.getElementById("assistant-insights");insights.innerHTML="";
+  const dateLabel=new Date(date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  const addInsight=(text,kind="")=>{const el=buatElemenGaleri("div","assistant-insight"+(kind?" "+kind:""),text);insights.appendChild(el);};
+  addInsight("Tanggal "+dateLabel+": "+sent+" dari "+listTokoData.length+" toko sudah mengirim laporan ("+Math.round(sent/listTokoData.length*100)+"%).",sent===listTokoData.length?"success":"warning");
+  addInsight(missing.length?"Prioritas tindak lanjut: "+missing.map(t=>t.kode+" / "+t.nama).join(", ")+".":"Tidak ada toko yang tertinggal mengirim laporan.",missing.length?"warning":"success");
+  if(noPhoto.length)addInsight("Periksa foto pada toko: "+noPhoto.map(t=>t.kode).join(", ")+".","warning");
+  if(noGps.length)addInsight("Periksa data GPS pada toko: "+noGps.map(t=>t.kode).join(", ")+".","warning");
+  if(!noPhoto.length&&!noGps.length&&sent)addInsight("Semua laporan yang masuk memiliki foto dan GPS tercatat.","success");
+  if(!sent)addInsight("Belum ada laporan yang masuk pada tanggal ini. Pastikan tanggal yang dipilih benar.","warning");
+  const lines=["*MONITORING DAILY ACTIVITY AREA*","Tanggal: "+dateLabel,"","Total toko: "+listTokoData.length,"Sudah mengirim: "+sent,"Belum mengirim: "+missing.length,"Kelengkapan: "+Math.round(sent/listTokoData.length*100)+"%"];
+  if(missing.length)lines.push("","*Toko belum mengirim:*",...missing.map(t=>"• "+t.kode+" / "+t.nama));
+  if(noPhoto.length)lines.push("","*Laporan tanpa foto:*",...noPhoto.map(t=>"• "+t.kode+" / "+t.nama));
+  if(noGps.length)lines.push("","*GPS belum tercatat:*",...noGps.map(t=>"• "+t.kode+" / "+t.nama));
+  if(!missing.length&&!noPhoto.length&&!noGps.length)lines.push("","Seluruh laporan memenuhi pemeriksaan bukti dasar.");
+  lines.push("","Sumber: aplikasi Daily Activity Area.");
+  assistantWhatsAppMessage=lines.join("\n");
+  document.getElementById("assistant-whatsapp-text").value=assistantWhatsAppMessage;
+  document.getElementById("assistant-whatsapp").disabled=false;
+  setAssistantState("✓ Ringkasan dibuat dari "+(rows||[]).length+" laporan Supabase.","success");
+ }catch(err){console.error("Asisten monitoring:",err);setAssistantState("Gagal menganalisis data: "+err.message,"error");}
+ finally{btn.disabled=false;btn.textContent="✨ Buat Ringkasan";}
+}
+function kirimRingkasanWhatsApp(){
+ if(!assistantWhatsAppMessage)return;
+ const url="https://wa.me/?text="+encodeURIComponent(assistantWhatsAppMessage);
+ window.open(url,"_blank","noopener");
+}
 
 /* ===== Stage 6: compare two saved photo reports ===== */
 function setCompareState(message,kind=""){const el=document.getElementById("compare-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}

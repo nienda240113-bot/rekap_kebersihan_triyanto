@@ -626,6 +626,94 @@ hr { border-top-color:#e7edf5 !important; margin:20px 0 !important; }
   *,*::before,*::after { scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important; }
 }
 
+
+/* ===== Motion & tactile button interactions — visual-only ===== */
+:root { --motion-ease:cubic-bezier(.2,.75,.25,1); }
+button, a, .tab-btn, .btn-custom-option, .toko-card {
+  -webkit-tap-highlight-color:transparent;
+}
+button:focus-visible, a:focus-visible, select:focus-visible,
+.tab-btn:focus-visible {
+  outline:3px solid rgba(42,125,235,.38);
+  outline-offset:3px;
+}
+.btn, .btn-sync-manual, .btn-share-global, .btn-custom-option,
+.btn-top, .tab-btn, .btn-delete-preview {
+  isolation:isolate;
+  overflow:hidden;
+  transform:translateZ(0);
+  transition:
+    transform .22s var(--motion-ease),
+    box-shadow .22s var(--motion-ease),
+    filter .22s var(--motion-ease),
+    background .22s ease,
+    border-color .22s ease;
+}
+.btn::after, .btn-sync-manual::after, .btn-share-global::after,
+.btn-custom-option::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-60%;
+  left:-75%;
+  width:42%;
+  height:220%;
+  pointer-events:none;
+  transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transition:left .62s var(--motion-ease);
+}
+.btn:hover::after, .btn-sync-manual:hover::after,
+.btn-share-global:hover::after, .btn-custom-option:hover::after {
+  left:135%;
+}
+.btn:hover, .btn-sync-manual:hover, .btn-share-global:hover,
+.btn-custom-option:hover {
+  transform:translateY(-2px);
+  filter:saturate(1.08);
+  box-shadow:0 10px 24px rgba(27,73,135,.16);
+}
+.btn:active, .btn-sync-manual:active, .btn-share-global:active,
+.btn-custom-option:active, .btn-top:active, .btn-delete-preview:active {
+  transform:translateY(1px) scale(.96);
+  filter:brightness(.94);
+  box-shadow:0 2px 6px rgba(27,53,91,.12);
+}
+.btn-primary { position:relative; overflow:hidden; }
+.btn-primary:not(:disabled) { animation:softGlow 3.8s ease-in-out infinite; }
+@keyframes softGlow {
+  0%,100% { box-shadow:0 8px 18px rgba(18,157,104,.16); }
+  50% { box-shadow:0 10px 25px rgba(18,157,104,.30); }
+}
+.tab-btn { position:relative; }
+.tab-btn.active { transform:translateY(-1px); }
+.tab-btn.active::after {
+  content:"";
+  position:absolute;
+  left:22%;right:22%;bottom:3px;height:3px;
+  border-radius:9px;
+  background:linear-gradient(90deg,#3689f4,#18b879);
+  animation:tabLineIn .28s var(--motion-ease) both;
+}
+@keyframes tabLineIn { from{opacity:0;transform:scaleX(.25)} to{opacity:1;transform:scaleX(1)} }
+.stat-box { transition:transform .25s var(--motion-ease),box-shadow .25s ease; }
+.stat-box:hover { transform:translateY(-3px);box-shadow:0 9px 22px rgba(29,72,130,.11); }
+.toko-card { transition:transform .22s var(--motion-ease),box-shadow .22s ease; }
+.toko-card:hover { transform:translateY(-3px);box-shadow:0 9px 20px rgba(29,72,130,.13); }
+.preview-item { animation:previewPop .32s var(--motion-ease) both; }
+@keyframes previewPop { from{opacity:0;transform:scale(.92) translateY(7px)} to{opacity:1;transform:scale(1) translateY(0)} }
+#status { animation:statusIn .28s var(--motion-ease) both; }
+@keyframes statusIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+.btn-top:hover { transform:rotate(-7deg) scale(1.08); }
+.btn:disabled::after, .btn-sync-manual:disabled::after,
+.btn-share-global:disabled::after { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .btn-primary:not(:disabled) { animation:none; }
+  .btn:hover,.btn-sync-manual:hover,.btn-share-global:hover,
+  .btn-custom-option:hover,.stat-box:hover,.toko-card:hover,
+  .btn-top:hover { transform:none; }
+}
+
 </style>
 </head>
 <body>

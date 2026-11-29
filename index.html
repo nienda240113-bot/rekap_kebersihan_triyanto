@@ -811,6 +811,17 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 @media(max-width:480px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-filter{grid-template-columns:1fr}.gallery-filter button{grid-column:auto}.gallery-lightbox-images{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.gallery-card{transition:none}}
 
+
+/* ===== Stage 3: evidence checklist and progress ===== */
+.tab-menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+.check-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(43,210,177,.28),transparent 38%),linear-gradient(135deg,#071a35,#123e70 65%,#087f83);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.check-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.check-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.check-filter{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.check-filter label{grid-column:1/-1;margin:0;color:#c9e6ff;font-size:10px}.check-filter input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}
+.check-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.check-summary>div{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid rgba(133,174,225,.2);border-radius:14px;background:#102b4d;color:#a9c3df}.check-summary strong{font-size:23px;color:#fff}.check-summary>div:first-child strong{color:#70f0b1}.check-summary>div:nth-child(2) strong{color:#ffd27a}.check-summary>div:last-child strong{color:#ff9999}.check-summary span{font-size:9px}
+.check-store-list{display:flex;flex-direction:column;gap:8px}.check-store-card{padding:12px;border-radius:14px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff}.check-store-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.check-store-title{font-size:11px;font-weight:850}.check-store-code{font-size:9px;color:#9bb8d7;margin-top:3px}.check-badge{font-size:9px;font-weight:850;padding:5px 8px;border-radius:20px;background:#60451f;color:#ffd27a;white-space:nowrap}.check-badge.complete{background:#164b42;color:#78f0bd}.check-badge.missing{background:#5b2938;color:#ffb4c1}
+.check-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.055);font-size:9px;color:#b9cee4}.check-dot{width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center;border-radius:50%;font-size:10px;font-weight:900;background:#5b2938;color:#ffb4c1}.check-dot.done{background:#164b42;color:#78f0bd}.check-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.check-filter{grid-template-columns:1fr}.check-filter label{grid-column:auto}.check-filter button{width:100%}.check-items{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -839,6 +850,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn active" onclick="gantiTab('input', this)">📝 Input Laporan</button>
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
     <button class="tab-btn" onclick="gantiTab('gallery', this)">🖼️ Galeri Foto</button>
+    <button class="tab-btn" onclick="gantiTab('checklist', this)">✅ Checklist Progres</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -961,6 +973,29 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     </section>
     <div class="gallery-summary"><strong id="gallery-report-count">—</strong><span>laporan ditemukan</span><strong id="gallery-photo-count">—</strong><span>foto tersimpan</span></div>
     <div id="gallery-grid" class="gallery-grid"><div class="monitor-empty">Galeri belum dimuat.</div></div>
+  </div>
+
+  <!-- TAB 4: CHECKLIST KELENGKAPAN BUKTI LAPORAN — READ ONLY -->
+  <div id="tab-checklist" class="tab-content">
+    <section class="check-hero">
+      <div class="monitor-eyebrow">ACTIVITY EVIDENCE TRACKER</div>
+      <h4>✅ Checklist Kelengkapan Laporan</h4>
+      <p>Memeriksa bukti laporan yang sudah tersimpan. Status dihitung dari data Supabase, bukan input contoh.</p>
+      <div class="check-filter"><label for="check-date">Tanggal laporan</label><input type="date" id="check-date"><button type="button" class="monitor-refresh" id="check-refresh" onclick="muatChecklistProgres(true)">↻ Perbarui</button></div>
+      <div id="check-state" class="monitor-state" role="status" aria-live="polite">Menunggu data cloud...</div>
+    </section>
+    <div class="check-summary">
+      <div><strong id="check-complete">—</strong><span>Lengkap</span></div>
+      <div><strong id="check-partial">—</strong><span>Perlu dilengkapi</span></div>
+      <div><strong id="check-missing">—</strong><span>Belum melapor</span></div>
+    </div>
+    <section class="monitor-panel">
+      <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">AREA PROGRESS</span><h4>Progres Bukti Seluruh Toko</h4></div><strong id="check-percent">—%</strong></div>
+      <div class="monitor-track"><div id="check-progress" class="monitor-progress"></div></div>
+      <div class="monitor-progress-foot"><span id="check-progress-caption">Menunggu data</span><span>20 toko</span></div>
+    </section>
+    <div id="check-store-list" class="check-store-list"><div class="monitor-empty">Checklist belum dimuat.</div></div>
+    <p class="check-note">Kriteria lengkap: laporan tersimpan, minimal 1 foto, dan data GPS tersedia. Catatan bersifat tambahan. Kriteria ini hanya pemeriksaan kelengkapan bukti, bukan penilaian kualitas pekerjaan.</p>
   </div>
 
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
@@ -1093,6 +1128,9 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const checkDateInput = document.getElementById("check-date");
+  if (checkDateInput) checkDateInput.value = tanggalLokalISO();
+
   const galleryDateInput = document.getElementById("gallery-date");
   if (galleryDateInput) galleryDateInput.value = tanggalLokalISO();
   const galleryStoreSelect = document.getElementById("gallery-store");
@@ -1176,6 +1214,7 @@ function gantiTab(tabName, el) {
   el.classList.add("active");
   if (tabName === "dashboard") muatDashboardMonitoring(false);
   if (tabName === "gallery") muatGaleriFoto(false);
+  if (tabName === "checklist") muatChecklistProgres(false);
 }
 
 function validasiPilihToko() {
@@ -1429,6 +1468,41 @@ function updateDashboardStats() {
 }
 
 
+
+
+/* ===== Stage 3: read-only checklist from saved report evidence ===== */
+function buatCheckItem(label,done){const wrap=buatElemenGaleri("div","check-item");const dot=buatElemenGaleri("span","check-dot"+(done?" done":""),done?"✓":"!");wrap.append(dot,buatElemenGaleri("span","",label));return wrap;}
+async function muatChecklistProgres(showMessage=false){
+ const input=document.getElementById("check-date");if(!input)return;const date=input.value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){setMonitorCheckState("Pilih tanggal laporan yang valid.","error");return;}
+ const button=document.getElementById("check-refresh");if(button){button.disabled=true;button.textContent="Memuat...";}
+ setMonitorCheckState("Memeriksa kelengkapan bukti dari Supabase...");
+ const list=document.getElementById("check-store-list");list.innerHTML="";
+ try{
+  const rows=await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,gps,catatan,collage_url,photo_paths&report_date=eq."+encodeURIComponent(date)+"&order=kode_toko.asc");
+  const byCode=new Map((rows||[]).map(row=>[row.kode_toko,row]));
+  let complete=0,partial=0,missing=0;
+  listTokoData.forEach(t=>{
+   const row=byCode.get(t.kode);
+   const hasReport=!!row,hasPhotos=hasReport&&(parseInt(row.jumlah_foto,10)||0)>0&&(Array.isArray(row.photo_paths)?row.photo_paths.length>0:!!row.collage_url),hasGps=hasReport&&!!String(row.gps||"").trim(),hasNote=hasReport&&!!String(row.catatan||"").trim();
+   const isComplete=hasReport&&hasPhotos&&hasGps;
+   if(isComplete)complete++;else if(hasReport)partial++;else missing++;
+   const card=buatElemenGaleri("article","check-store-card"),head=buatElemenGaleri("div","check-store-head"),left=buatElemenGaleri("div","");
+   left.append(buatElemenGaleri("div","check-store-title",t.id+". "+t.nama),buatElemenGaleri("div","check-store-code",t.kode));
+   const badge=buatElemenGaleri("span","check-badge"+(isComplete?" complete":!hasReport?" missing":""),isComplete?"LENGKAP":!hasReport?"BELUM MELAPOR":"PERLU DILENGKAPI");
+   head.append(left,badge);const items=buatElemenGaleri("div","check-items");
+   items.append(buatCheckItem("Laporan tersimpan",hasReport),buatCheckItem("Foto tersedia ("+(hasReport?(parseInt(row.jumlah_foto,10)||0):0)+")",hasPhotos),buatCheckItem("GPS tercatat",hasGps),buatCheckItem("Catatan tersedia (opsional)",hasNote));
+   card.append(head,items);list.appendChild(card);
+  });
+  const total=listTokoData.length,percent=Math.round(complete/total*100);
+  document.getElementById("check-complete").textContent=complete;document.getElementById("check-partial").textContent=partial;document.getElementById("check-missing").textContent=missing;
+  document.getElementById("check-percent").textContent=percent+"%";document.getElementById("check-progress").style.width=percent+"%";
+  document.getElementById("check-progress-caption").textContent=complete+" dari "+total+" toko memenuhi kriteria bukti lengkap";
+  setMonitorCheckState("✓ Pemeriksaan selesai untuk "+new Date(date+"T00:00:00").toLocaleDateString("id-ID")+".","success");
+ }catch(err){console.error("Checklist Supabase:",err);list.appendChild(buatElemenGaleri("div","gallery-empty","Checklist gagal dimuat."));setMonitorCheckState("Gagal membaca data Supabase: "+err.message,"error");}
+ finally{if(button){button.disabled=false;button.textContent="↻ Perbarui";}}
+}
+function setMonitorCheckState(message,kind=""){const el=document.getElementById("check-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
 
 /* ===== Stage 2: Supabase photo gallery (read-only, no delete actions) ===== */
 let galeriRowsAktif=[];

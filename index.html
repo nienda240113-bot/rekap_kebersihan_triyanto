@@ -369,6 +369,434 @@ select {
 .status-info { background: #e6f4ff; color: #0958d9; }
 .status-success { background: #f6ffed; color: #52c41a; }
 .status-error { background: #fff2f0; color: #ff4d4f; }
+
+/* ===== Modern premium UI refresh — visual-only layer ===== */
+:root {
+  color-scheme: light;
+  --primary:#1769e0;
+  --whatsapp:#16a36a;
+  --whatsapp-hover:#128456;
+  --danger:#e5484d;
+  --danger-hover:#c9363e;
+  --camera-btn:#6d4bd1;
+  --bg-color:#eef3fa;
+  --card-bg:#ffffff;
+  --text-main:#17243a;
+  --border-color:#dce5f0;
+}
+* { box-sizing:border-box; }
+body {
+  min-height:100vh;
+  padding:clamp(12px,3vw,28px);
+  color:var(--text-main);
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(40,112,226,.14),transparent 36%),
+    radial-gradient(ellipse at 100% 18%,rgba(26,163,122,.10),transparent 30%),
+    linear-gradient(145deg,#f5f8fd 0%,#eaf0f8 100%);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.box {
+  width:min(100%,760px);
+  padding:clamp(18px,4vw,30px);
+  border:1px solid rgba(210,222,238,.9);
+  border-radius:24px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 24px 70px rgba(27,53,91,.12),0 3px 12px rgba(27,53,91,.05);
+  backdrop-filter:blur(14px);
+}
+h3.title {
+  min-height:56px;
+  margin:0 34px 5px;
+  color:#142b4d;
+  font-size:clamp(16px,3.2vw,21px);
+  font-weight:850;
+  line-height:1.35;
+  letter-spacing:.025em;
+}
+.sub-desc {
+  margin:0 0 20px;
+  color:#71819a;
+  font-size:12px;
+  font-weight:600;
+}
+.header-btns { top:18px; right:18px; }
+.btn-top {
+  width:38px;height:38px;
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 5px 14px rgba(22,105,224,.22);
+  font-size:17px;
+}
+.btn-install { background:linear-gradient(135deg,#20b879,#11865a); }
+.btn-sync-manual {
+  min-height:48px;
+  margin:0 0 12px;
+  padding:13px 16px;
+  border:1px solid #b9d2fb;
+  border-radius:14px;
+  background:linear-gradient(110deg,#edf5ff,#f5f9ff);
+  color:#1557b0;
+  font-size:13px;
+  box-shadow:0 5px 14px rgba(23,105,224,.07);
+  transition:transform .2s,box-shadow .2s,filter .2s;
+}
+.btn-sync-manual:hover { background:#e5f0ff; transform:translateY(-1px); }
+#guidance-banner,#sore-banner {
+  padding:12px 14px;
+  margin-bottom:14px;
+  border-radius:13px;
+  font-size:12px;
+  line-height:1.55;
+}
+#guidance-banner { box-shadow:inset 3px 0 0 #e1a12b; }
+#sore-banner { box-shadow:inset 3px 0 0 #e7a13b; }
+.tab-menu {
+  gap:8px;
+  padding:5px;
+  margin:18px 0;
+  border:1px solid #e5ebf3;
+  border-radius:16px;
+  background:#f3f6fb;
+}
+.tab-btn {
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:#6c7b91;
+  font-size:12px;
+  font-weight:750;
+  transition:all .2s ease;
+}
+.tab-btn.active {
+  border-color:#d7e5fb;
+  background:#fff;
+  color:#155fc7;
+  box-shadow:0 4px 12px rgba(28,66,117,.09);
+}
+.tab-content { animation:panelIn .22s ease both; }
+@keyframes panelIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+label {
+  margin:16px 0 7px;
+  color:#273b59;
+  font-size:12px;
+  font-weight:800;
+}
+select {
+  min-height:46px;
+  padding:12px 14px;
+  border:1px solid #d6e0ed;
+  border-radius:12px;
+  outline:none;
+  background:#f9fbfe;
+  color:#20344f;
+  font-size:14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+select:focus { border-color:#6ca0ed; box-shadow:0 0 0 4px rgba(23,105,224,.10); }
+.upload-buttons-group { gap:10px; margin-top:8px; }
+.btn-custom-option {
+  min-height:48px;
+  padding:12px 8px;
+  border:0;
+  border-radius:13px;
+  font-size:12px;
+  box-shadow:0 7px 16px rgba(28,57,102,.13);
+  transition:transform .18s,filter .18s;
+}
+.btn-custom-option:active,.btn:active,.btn-share-global:active { transform:scale(.985); }
+.btn-camera { background:linear-gradient(135deg,#8062e5,#5b3bb8); }
+.btn-gallery { background:linear-gradient(135deg,#3689f4,#155fc7); }
+#file-info { padding:8px; border-radius:10px; background:#f0f6ff; }
+#preview-upload { gap:9px; margin-top:12px; }
+.preview-item {
+  height:clamp(86px,22vw,130px);
+  border:2px solid #fff;
+  border-radius:13px;
+  box-shadow:0 5px 16px rgba(20,40,70,.14);
+}
+.btn-delete-preview { width:27px;height:27px;top:6px;right:6px;font-size:12px; }
+.btn {
+  min-height:44px;
+  padding:12px 14px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.01em;
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+.btn-primary {
+  min-height:52px;
+  padding:15px;
+  background:linear-gradient(110deg,#18b879,#0d9564);
+  font-size:13px;
+  box-shadow:0 9px 20px rgba(18,157,104,.2);
+}
+.btn-primary:hover { background:linear-gradient(110deg,#16a96f,#087f55); }
+.btn-share-global {
+  min-height:48px;
+  padding:13px;
+  margin-top:12px;
+  border:1px solid #c6dcfa;
+  border-radius:12px;
+  background:linear-gradient(110deg,#eff6ff,#e7f1ff);
+  color:#155fc7;
+  font-size:12px;
+  box-shadow:0 5px 14px rgba(23,105,224,.07);
+}
+.btn-share-global:hover { background:#dcecff; }
+#status {
+  padding:11px 13px;
+  border-radius:12px;
+  font-size:12px;
+  line-height:1.5;
+}
+.stats-container {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+  margin:20px 0 14px;
+}
+.stat-box {
+  min-width:0;
+  padding:13px 5px;
+  border:1px solid #e3eaf3;
+  border-radius:14px;
+  background:linear-gradient(155deg,#fff,#f7faff);
+  box-shadow:0 4px 12px rgba(29,54,91,.045);
+}
+.stat-num { color:#173b6c;font-size:clamp(15px,3vw,21px);font-weight:850; }
+.stat-label { margin-top:5px;color:#78879b;font-size:clamp(8px,1.8vw,10px);font-weight:700; }
+.grid-preview-box {
+  padding:12px;
+  border:1px solid #e2eaf4;
+  border-radius:17px;
+  background:#f8fafd;
+}
+.grid-20-preview { gap:8px; }
+.toko-card {
+  border:1px solid #e0e8f2;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 3px 9px rgba(28,53,88,.06);
+  font-size:9px;
+}
+.toko-card .canvas-wrapper { height:clamp(48px,10vw,76px);background:#e8eef6; }
+.toko-card .info { padding:5px 3px; }
+.toko-card .name { color:#253b5a;font-size:clamp(8px,1.5vw,10px); }
+.toko-card .status { font-size:8px; font-weight:700; }
+#tab-dashboard h4 { font-size:15px !important; font-weight:850; color:#1c5eb6 !important; }
+#tab-dashboard > div {
+  padding:18px !important;
+  border:1px solid #e0e9f4 !important;
+  border-radius:16px !important;
+  background:linear-gradient(145deg,#f9fbff,#f1f6fd) !important;
+  text-align:left !important;
+}
+#dash-progress-bar { border-radius:0 10px 10px 0; }
+hr { border-top-color:#e7edf5 !important; margin:20px 0 !important; }
+.btn-danger {
+  min-height:44px;
+  margin-top:16px;
+  border:1px solid #f5c9cb;
+  background:#fff3f3;
+  color:#c63840;
+}
+.btn-danger:hover { background:#ffe4e5; }
+.btn:disabled,.btn-share-global:disabled,.btn-sync-manual:disabled {
+  opacity:.58;
+  filter:grayscale(.25);
+  box-shadow:none;
+  cursor:not-allowed;
+}
+@media (min-width:700px) {
+  .box { padding:30px 34px; }
+  .grid-20-preview { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media (max-width:420px) {
+  body { padding:8px; }
+  .box { padding:16px 12px; border-radius:18px; }
+  h3.title { margin-left:24px;margin-right:24px;font-size:15px; }
+  .header-btns { top:12px;right:12px; }
+  .btn-top { width:32px;height:32px; }
+  .stats-container { gap:5px; }
+  .stat-box { padding:10px 2px; border-radius:11px; }
+  .grid-20-preview { gap:5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important; }
+}
+
+
+/* ===== Motion & tactile button interactions — visual-only ===== */
+:root { --motion-ease:cubic-bezier(.2,.75,.25,1); }
+button, a, .tab-btn, .btn-custom-option, .toko-card {
+  -webkit-tap-highlight-color:transparent;
+}
+button:focus-visible, a:focus-visible, select:focus-visible,
+.tab-btn:focus-visible {
+  outline:3px solid rgba(42,125,235,.38);
+  outline-offset:3px;
+}
+.btn, .btn-sync-manual, .btn-share-global, .btn-custom-option,
+.btn-top, .tab-btn, .btn-delete-preview {
+  isolation:isolate;
+  overflow:hidden;
+  transform:translateZ(0);
+  transition:
+    transform .22s var(--motion-ease),
+    box-shadow .22s var(--motion-ease),
+    filter .22s var(--motion-ease),
+    background .22s ease,
+    border-color .22s ease;
+}
+.btn::after, .btn-sync-manual::after, .btn-share-global::after,
+.btn-custom-option::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-60%;
+  left:-75%;
+  width:42%;
+  height:220%;
+  pointer-events:none;
+  transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transition:left .62s var(--motion-ease);
+}
+.btn:hover::after, .btn-sync-manual:hover::after,
+.btn-share-global:hover::after, .btn-custom-option:hover::after {
+  left:135%;
+}
+.btn:hover, .btn-sync-manual:hover, .btn-share-global:hover,
+.btn-custom-option:hover {
+  transform:translateY(-2px);
+  filter:saturate(1.08);
+  box-shadow:0 10px 24px rgba(27,73,135,.16);
+}
+.btn:active, .btn-sync-manual:active, .btn-share-global:active,
+.btn-custom-option:active, .btn-top:active, .btn-delete-preview:active {
+  transform:translateY(1px) scale(.96);
+  filter:brightness(.94);
+  box-shadow:0 2px 6px rgba(27,53,91,.12);
+}
+.btn-primary { position:relative; overflow:hidden; }
+.btn-primary:not(:disabled) { animation:softGlow 3.8s ease-in-out infinite; }
+@keyframes softGlow {
+  0%,100% { box-shadow:0 8px 18px rgba(18,157,104,.16); }
+  50% { box-shadow:0 10px 25px rgba(18,157,104,.30); }
+}
+.tab-btn { position:relative; }
+.tab-btn.active { transform:translateY(-1px); }
+.tab-btn.active::after {
+  content:"";
+  position:absolute;
+  left:22%;right:22%;bottom:3px;height:3px;
+  border-radius:9px;
+  background:linear-gradient(90deg,#3689f4,#18b879);
+  animation:tabLineIn .28s var(--motion-ease) both;
+}
+@keyframes tabLineIn { from{opacity:0;transform:scaleX(.25)} to{opacity:1;transform:scaleX(1)} }
+.stat-box { transition:transform .25s var(--motion-ease),box-shadow .25s ease; }
+.stat-box:hover { transform:translateY(-3px);box-shadow:0 9px 22px rgba(29,72,130,.11); }
+.toko-card { transition:transform .22s var(--motion-ease),box-shadow .22s ease; }
+.toko-card:hover { transform:translateY(-3px);box-shadow:0 9px 20px rgba(29,72,130,.13); }
+.preview-item { animation:previewPop .32s var(--motion-ease) both; }
+@keyframes previewPop { from{opacity:0;transform:scale(.92) translateY(7px)} to{opacity:1;transform:scale(1) translateY(0)} }
+#status { animation:statusIn .28s var(--motion-ease) both; }
+@keyframes statusIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+.btn-top:hover { transform:rotate(-7deg) scale(1.08); }
+.btn:disabled::after, .btn-sync-manual:disabled::after,
+.btn-share-global:disabled::after { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .btn-primary:not(:disabled) { animation:none; }
+  .btn:hover,.btn-sync-manual:hover,.btn-share-global:hover,
+  .btn-custom-option:hover,.stat-box:hover,.toko-card:hover,
+  .btn-top:hover { transform:none; }
+}
+
+
+/* ===== VISUAL ANIMATION FIX: always-visible mobile feedback ===== */
+@keyframes buttonPulseVisible {
+  0%,100% { box-shadow:0 5px 15px rgba(20,105,210,.18); filter:saturate(1); }
+  50% { box-shadow:0 8px 26px rgba(20,105,210,.42),0 0 0 4px rgba(50,130,235,.10); filter:saturate(1.22) brightness(1.035); }
+}
+@keyframes greenPulseVisible {
+  0%,100% { box-shadow:0 6px 18px rgba(18,157,104,.20); }
+  50% { box-shadow:0 9px 30px rgba(18,157,104,.48),0 0 0 5px rgba(24,184,121,.13); }
+}
+@keyframes tabGlowVisible {
+  0%,100% { box-shadow:0 3px 10px rgba(28,66,117,.10); }
+  50% { box-shadow:0 5px 18px rgba(28,105,210,.28); }
+}
+.btn-primary:not(:disabled) {
+  animation:greenPulseVisible 1.9s ease-in-out infinite !important;
+  position:relative;
+}
+.btn-sync-manual:not(:disabled),
+.btn-custom-option:not(:disabled),
+.btn-share-global:not(:disabled) {
+  animation:buttonPulseVisible 2.4s ease-in-out infinite !important;
+}
+.tab-btn.active {
+  animation:tabGlowVisible 2.2s ease-in-out infinite !important;
+}
+.btn-top {
+  animation:buttonPulseVisible 2.8s ease-in-out infinite !important;
+}
+.btn:active,.btn-sync-manual:active,.btn-share-global:active,
+.btn-custom-option:active,.btn-top:active,.btn-delete-preview:active,
+.tab-btn:active {
+  transform:scale(.91) !important;
+  filter:brightness(.82) saturate(1.3) !important;
+  transition:transform .08s ease,filter .08s ease !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  /* User-requested visible feedback is retained, but slowed down. */
+  .btn-primary:not(:disabled),.btn-sync-manual:not(:disabled),
+  .btn-custom-option:not(:disabled),.btn-share-global:not(:disabled),
+  .tab-btn.active,.btn-top {
+    animation-duration:3.8s !important;
+  }
+}
+
+
+/* ===== Premium monitoring dashboard — isolated from legacy report flow ===== */
+.monitor-hero,.monitor-panel,.monitor-metric{border:1px solid rgba(133,174,225,.24);box-shadow:0 12px 30px rgba(8,28,62,.12);backdrop-filter:blur(14px)}
+.monitor-hero{padding:20px;border-radius:22px;color:#eef7ff;background:radial-gradient(circle at 90% 0%,rgba(30,160,255,.35),transparent 38%),linear-gradient(135deg,#071a35,#123e70 62%,#087f9b);margin-bottom:14px}
+.monitor-eyebrow{display:block;font-size:9px;letter-spacing:2px;font-weight:850;color:#66d8f3;margin-bottom:5px}
+.monitor-hero h4,.monitor-panel h4{margin:0!important;font-size:16px!important;color:inherit!important}
+.monitor-hero p{margin:7px 0 14px;color:#c6def7;font-size:11px}
+.monitor-filter{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.monitor-filter label{grid-column:1/-1;margin:0;color:#c9e6ff;font-size:10px}
+.monitor-filter input{width:100%;min-width:0;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;padding:11px;font:inherit;color-scheme:dark}
+.monitor-refresh{border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(135deg,#46d6e8,#2688ff);color:#061c3b;font-weight:850;font-size:11px;cursor:pointer;box-shadow:0 5px 16px #03152e66}
+.monitor-state{margin-top:12px;font-size:10px;color:#b9d9f7}
+.monitor-state.error{color:#ffb9b9}.monitor-state.success{color:#8df2c2}
+.monitor-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.monitor-metric{min-width:0;padding:12px 9px;border-radius:16px;background:linear-gradient(145deg,#102b4d,#0b1e37);color:#eaf5ff;display:flex;flex-direction:column;gap:4px}
+.metric-icon{font-size:16px}.metric-label{font-size:9px;color:#a9c3df;font-weight:700}.monitor-metric strong{font-size:clamp(20px,5vw,27px);line-height:1.1;color:#fff}.monitor-metric small{font-size:8px;color:#8ba9c8}
+.monitor-metric.metric-good strong{color:#70f0b1}.monitor-metric.metric-warn strong{color:#ffd27a}
+.monitor-panel{padding:15px;border-radius:18px;background:linear-gradient(145deg,#102b4d,#0b1e37);color:#eaf5ff;margin-bottom:12px}
+.monitor-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.monitor-panel-heading h4{font-size:13px!important;color:#eff7ff!important}
+.monitor-panel-heading>strong{font-size:23px;color:#67ddf1}
+.monitor-track{height:11px;border-radius:20px;background:#294361;overflow:hidden}
+.monitor-progress{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#20c997,#4de0ef,#4b9cff);box-shadow:0 0 15px #40d9eaaa;transition:width .7s cubic-bezier(.2,.75,.25,1)}
+.monitor-progress-foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9bb8d7;font-size:9px}
+.monitor-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.monitor-count{border-radius:30px;padding:4px 9px;background:#60451f;color:#ffd27a;font-size:11px;font-weight:850}
+.monitor-count.good{background:#164b42;color:#78f0bd}
+.monitor-store-list{display:flex;flex-direction:column;gap:6px;max-height:310px;overflow:auto}
+.monitor-store-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.055)}
+.monitor-store-name{font-size:10px;font-weight:800;color:#f1f7ff}.monitor-store-code{font-size:8px;color:#8daecc;margin-top:2px}
+.monitor-store-status{font-size:9px;font-weight:800;white-space:nowrap;color:#ffd27a}.monitor-store-status.good{color:#75edb5}
+.monitor-empty{padding:12px;text-align:center;color:#8daecc;font-size:10px}
+.monitor-photo-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.monitor-photo-row{min-width:0}.monitor-photo-top{display:flex;justify-content:space-between;gap:5px;margin-bottom:4px;font-size:9px;color:#c5d9ee}.monitor-photo-top strong{color:#fff}
+.monitor-photo-track{height:6px;border-radius:10px;background:#294361;overflow:hidden}.monitor-photo-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#28c9ba,#43a5ff)}
+@media(max-width:520px){.monitor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-columns{grid-template-columns:1fr}.monitor-photo-chart{grid-template-columns:1fr}.monitor-hero{padding:16px}.monitor-filter{grid-template-columns:1fr}.monitor-filter label{grid-column:auto}.monitor-refresh{width:100%}}
+@media(prefers-reduced-motion:reduce){.monitor-progress{transition:none}}
+
 </style>
 </head>
 <body>
@@ -451,16 +879,54 @@ select {
     </div>
   </div>
 
-  <!-- TAB 2: DASHBOARD & GRAFIK -->
+  <!-- TAB 2: DASHBOARD MONITORING PREMIUM -->
   <div id="tab-dashboard" class="tab-content">
-    <h4 style="font-size: 13px; margin: 5px 0 10px 0; text-align: center; color: #1677ff;">📈 Dashboard Kinerja Kunjungan Area</h4>
-    <div style="background: #fafafa; border: 1px solid #e8e8e8; border-radius: 8px; padding: 12px; font-size: 12px; text-align: center;">
-      <p id="dash-info-text" style="margin: 5px 0 10px 0; font-weight: bold;">Data terkunci. Harap tarik data dari cloud terlebih dahulu.</p>
-      <div style="background: #e8e8e8; border-radius: 6px; overflow: hidden; height: 16px; width: 100%; margin-bottom: 8px;">
-        <div id="dash-progress-bar" style="background: #52c41a; height: 100%; width: 0%; transition: width 0.5s;"></div>
-      </div>
-      <div id="dash-detail-stats" style="font-size: 11px; color: #555; line-height: 1.5;"></div>
+    <!-- Elemen kompatibilitas untuk fungsi dashboard lama; tetap dipertahankan agar alur lama aman. -->
+    <div hidden aria-hidden="true">
+      <p id="dash-info-text"></p>
+      <div id="dash-progress-bar"></div>
+      <div id="dash-detail-stats"></div>
     </div>
+    <section class="monitor-hero">
+      <div class="monitor-eyebrow">AREA PERFORMANCE CENTER</div>
+      <h4>📊 Dashboard Monitoring Area</h4>
+      <p>Pantau kelengkapan laporan seluruh toko berdasarkan tanggal.</p>
+      <div class="monitor-filter">
+        <label for="monitor-date">Tanggal laporan</label>
+        <input type="date" id="monitor-date" aria-label="Pilih tanggal laporan">
+        <button type="button" class="monitor-refresh" id="monitor-refresh" onclick="muatDashboardMonitoring(true)">↻ Perbarui Data</button>
+      </div>
+      <div id="monitor-state" class="monitor-state" role="status" aria-live="polite">Menunggu data cloud...</div>
+    </section>
+
+    <div class="monitor-metrics">
+      <article class="monitor-metric"><span class="metric-icon">🏢</span><span class="metric-label">Total Toko</span><strong id="monitor-total">20</strong><small>Area terdaftar</small></article>
+      <article class="monitor-metric metric-good"><span class="metric-icon">✓</span><span class="metric-label">Sudah Kirim</span><strong id="monitor-sent">—</strong><small>Laporan tersimpan</small></article>
+      <article class="monitor-metric metric-warn"><span class="metric-icon">⌛</span><span class="metric-label">Belum Kirim</span><strong id="monitor-missing">—</strong><small>Perlu ditindaklanjuti</small></article>
+      <article class="monitor-metric"><span class="metric-icon">📷</span><span class="metric-label">Total Foto</span><strong id="monitor-photos">—</strong><small>Foto terunggah</small></article>
+    </div>
+
+    <section class="monitor-panel">
+      <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">COMPLETENESS</span><h4>Kelengkapan Laporan</h4></div><strong id="monitor-percent">—%</strong></div>
+      <div class="monitor-track"><div id="monitor-progress" class="monitor-progress"></div></div>
+      <div class="monitor-progress-foot"><span id="monitor-progress-caption">Menunggu data</span><span>Target: 20 toko</span></div>
+    </section>
+
+    <div class="monitor-columns">
+      <section class="monitor-panel">
+        <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">FOLLOW UP</span><h4>Toko Belum Mengirim</h4></div><span class="monitor-count" id="monitor-missing-count">0</span></div>
+        <div id="monitor-missing-list" class="monitor-store-list"><div class="monitor-empty">Data belum dimuat.</div></div>
+      </section>
+      <section class="monitor-panel">
+        <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">SUBMITTED</span><h4>Laporan Masuk</h4></div><span class="monitor-count good" id="monitor-sent-count">0</span></div>
+        <div id="monitor-sent-list" class="monitor-store-list"><div class="monitor-empty">Data belum dimuat.</div></div>
+      </section>
+    </div>
+
+    <section class="monitor-panel">
+      <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">PHOTO OVERVIEW</span><h4>Jumlah Foto per Toko</h4></div><small>Maks. 6 foto/laporan</small></div>
+      <div id="monitor-photo-chart" class="monitor-photo-chart"><div class="monitor-empty">Data belum dimuat.</div></div>
+    </section>
   </div>
 
   <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
@@ -586,6 +1052,9 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const monitorDateInput = document.getElementById("monitor-date");
+  if (monitorDateInput) monitorDateInput.value = tanggalLokalISO();
+
   document.getElementById("info-tanggal-hari-ini").textContent = `Tanggal Aktif: ${new Date().toLocaleDateString("id-ID", {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}`;
   
   const currentHour = new Date().getHours();
@@ -609,6 +1078,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   btnTarik.innerHTML = "⏳ Menghubungkan ke Cloud Pusat...";
   btnTarik.disabled = true;
   const berhasilAwal = await sinkronisasiDataSupabase(true);
+  await muatDashboardMonitoring(false);
   btnTarik.disabled = false;
   if (!berhasilAwal) {
     btnTarik.innerHTML = "🔄 Coba Tarik Data Cloud Pusat";
@@ -657,7 +1127,8 @@ function gantiTab(tabName, el) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(`tab-${tabName}`).classList.add('active');
-  el.classList.add('active');
+  el.classList.add("active");
+  if (tabName === "dashboard") muatDashboardMonitoring(false);
 }
 
 function validasiPilihToko() {
@@ -908,6 +1379,60 @@ function updateDashboardStats() {
     <b>Toko Tertunda:</b> ${20 - totalSudah} Toko<br>
     <b>Status Cloud Pusat:</b> <span style="color:${isDataLoaded ? '#52c41a' : '#ff4d4f'}; font-weight:bold;">${isDataLoaded ? 'Terhubung & Sinkron (Auto-Sync 5s)' : 'Belum Ditarik'}</span>
   `;
+}
+
+
+/* ===== Stage 1: live monitoring dashboard (read-only Supabase query) ===== */
+let monitorDashboardRequest = 0;
+function setMonitorState(message, kind="") {
+  const el=document.getElementById("monitor-state");
+  if(!el) return;
+  el.textContent=message;
+  el.className="monitor-state"+(kind?" "+kind:"");
+}
+function renderMonitorDashboard(rows, date) {
+  const byCode=new Map((rows||[]).map(row=>[row.kode_toko,row]));
+  const sent=listTokoData.filter(t=>byCode.has(t.kode));
+  const missing=listTokoData.filter(t=>!byCode.has(t.kode));
+  const photos=sent.reduce((sum,t)=>sum+(parseInt(byCode.get(t.kode).jumlah_foto,10)||0),0);
+  const percent=Math.round(sent.length/listTokoData.length*100);
+  document.getElementById("monitor-total").textContent=listTokoData.length;
+  document.getElementById("monitor-sent").textContent=sent.length;
+  document.getElementById("monitor-missing").textContent=missing.length;
+  document.getElementById("monitor-photos").textContent=photos;
+  document.getElementById("monitor-percent").textContent=percent+"%";
+  document.getElementById("monitor-progress").style.width=percent+"%";
+  document.getElementById("monitor-progress-caption").textContent=sent.length+" dari "+listTokoData.length+" toko sudah mengirim";
+  document.getElementById("monitor-missing-count").textContent=missing.length;
+  document.getElementById("monitor-sent-count").textContent=sent.length;
+  const missingList=document.getElementById("monitor-missing-list");
+  missingList.innerHTML=missing.length?missing.map(t=>'<div class="monitor-store-row"><div><div class="monitor-store-name">'+t.id+'. '+t.nama+'</div><div class="monitor-store-code">'+t.kode+'</div></div><span class="monitor-store-status">Belum kirim</span></div>').join(''):'<div class="monitor-empty">🎉 Semua toko sudah mengirim laporan.</div>';
+  const sentList=document.getElementById("monitor-sent-list");
+  sentList.innerHTML=sent.length?sent.map(t=>{const row=byCode.get(t.kode);return '<div class="monitor-store-row"><div><div class="monitor-store-name">'+t.id+'. '+t.nama+'</div><div class="monitor-store-code">'+t.kode+'</div></div><span class="monitor-store-status good">'+(parseInt(row.jumlah_foto,10)||0)+' foto</span></div>';}).join(''):'<div class="monitor-empty">Belum ada laporan masuk pada tanggal ini.</div>';
+  const chart=document.getElementById("monitor-photo-chart");
+  chart.innerHTML=sent.length?sent.map(t=>{const count=Math.max(0,Math.min(6,parseInt(byCode.get(t.kode).jumlah_foto,10)||0));return '<div class="monitor-photo-row"><div class="monitor-photo-top"><span>'+t.kode+' / '+t.nama+'</span><strong>'+count+'/6</strong></div><div class="monitor-photo-track"><div class="monitor-photo-fill" style="width:'+(count/6*100)+'%"></div></div></div>';}).join(''):'<div class="monitor-empty">Belum ada foto untuk ditampilkan.</div>';
+  setMonitorState("✓ Data Supabase berhasil dimuat untuk "+new Date(date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+".","success");
+}
+async function muatDashboardMonitoring(showMessage=false) {
+  const input=document.getElementById("monitor-date");
+  if(!input) return;
+  const date=input.value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){setMonitorState("Pilih tanggal laporan yang valid.","error");return;}
+  const request=++monitorDashboardRequest;
+  const button=document.getElementById("monitor-refresh");
+  if(button){button.disabled=true;button.textContent="Memuat...";}
+  setMonitorState("Mengambil laporan dari Supabase...");
+  try {
+    const rows=await supabaseFetch("/rest/v1/daily_activity_reports?select=kode_toko,nama_toko,jumlah_foto,updated_at,report_date&report_date=eq."+encodeURIComponent(date)+"&order=kode_toko.asc");
+    if(request!==monitorDashboardRequest)return;
+    renderMonitorDashboard(rows||[],date);
+  } catch(err) {
+    if(request!==monitorDashboardRequest)return;
+    console.error("Dashboard monitoring:",err);
+    setMonitorState("Gagal memuat data Supabase. Periksa koneksi lalu tekan Perbarui Data. "+err.message,"error");
+  } finally {
+    if(request===monitorDashboardRequest&&button){button.disabled=false;button.textContent="↻ Perbarui Data";}
+  }
 }
 
 async function buatMasterGridImageUltraHD() {

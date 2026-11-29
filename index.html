@@ -822,6 +822,22 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 .check-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.055);font-size:9px;color:#b9cee4}.check-dot{width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center;border-radius:50%;font-size:10px;font-weight:900;background:#5b2938;color:#ffb4c1}.check-dot.done{background:#164b42;color:#78f0bd}.check-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px}
 @media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.check-filter{grid-template-columns:1fr}.check-filter label{grid-column:auto}.check-filter button{width:100%}.check-items{grid-template-columns:1fr}}
 
+
+/* ===== Stage 4: in-app notifications and optional browser alerts ===== */
+.tab-menu{grid-template-columns:repeat(5,minmax(0,1fr))}
+.notification-nav-count{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#ffb84d;color:#172b45;font-size:9px}
+.notification-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(255,175,64,.27),transparent 38%),linear-gradient(135deg,#071a35,#173e69 65%,#72511c);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.notification-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.notification-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.notification-actions{display:flex;flex-direction:column;gap:8px}.notification-actions .monitor-refresh{width:100%}
+.notification-summary{display:flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid rgba(133,174,225,.2);border-radius:13px;background:#102b4d;color:#a9c3df;font-size:10px;margin-bottom:10px}.notification-summary strong{font-size:22px;color:#ffd27a}
+.notification-list{display:flex;flex-direction:column;gap:8px}
+.notification-card{display:flex;gap:10px;padding:12px;border-radius:14px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#eef7ff}
+.notification-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#49371f;font-size:16px}
+.notification-card.error .notification-icon{background:#542a38}.notification-card.info .notification-icon{background:#1a4565}.notification-card.success .notification-icon{background:#164b42}
+.notification-title{font-size:10px;font-weight:850}.notification-detail{font-size:9px;line-height:1.45;color:#a9c3df;margin-top:4px}.notification-time{font-size:8px;color:#7898b8;margin-top:5px}
+.notification-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #e8b24d;background:#102b4d;border-radius:8px;margin-top:12px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -851,6 +867,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
     <button class="tab-btn" onclick="gantiTab('gallery', this)">🖼️ Galeri Foto</button>
     <button class="tab-btn" onclick="gantiTab('checklist', this)">✅ Checklist Progres</button>
+    <button class="tab-btn" onclick="gantiTab('notifications', this)">🔔 Notifikasi <span id="notification-nav-count" class="notification-nav-count">0</span></button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -998,6 +1015,18 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <p class="check-note">Kriteria lengkap: laporan tersimpan, minimal 1 foto, dan data GPS tersedia. Catatan bersifat tambahan. Kriteria ini hanya pemeriksaan kelengkapan bukti, bukan penilaian kualitas pekerjaan.</p>
   </div>
 
+  <div id="tab-notifications" class="tab-content">
+    <section class="notification-hero">
+      <div class="monitor-eyebrow">SMART ALERT CENTER</div>
+      <h4>🔔 Pusat Notifikasi</h4>
+      <p>Pengingat laporan belum masuk, bukti foto/GPS yang belum tersedia, dan gangguan koneksi cloud.</p>
+      <div class="notification-actions"><button type="button" class="monitor-refresh" onclick="aktifkanNotifikasiBrowser()">Aktifkan Notifikasi Browser</button><span id="notification-permission" class="monitor-state">Notifikasi browser belum diaktifkan.</span></div>
+    </section>
+    <div class="notification-summary"><strong id="notification-total">0</strong><span>peringatan pada tanggal yang dipilih</span></div>
+    <div id="notification-list" class="notification-list"><div class="monitor-empty">Belum ada notifikasi. Buka Dashboard untuk memperbarui status laporan.</div></div>
+    <p class="notification-note">Notifikasi dalam aplikasi diperbarui saat data dimuat. Notifikasi browser hanya muncul saat aplikasi sedang terbuka dan izin diberikan. Pemberitahuan saat aplikasi ditutup memerlukan layanan push dan konfigurasi server tambahan.</p>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1089,6 +1118,7 @@ async function sinkronisasiDataSupabase(tampilkanPesan = true) {
     return true;
   } catch (err) {
     console.error("Supabase sync:", err);
+    catatNotifikasiSistem("Sinkronisasi Supabase gagal",err.message||"Koneksi cloud tidak tersedia.","error");
     if (tampilkanPesan) tampilStatus("❌ Gagal terhubung ke Supabase. Periksa koneksi lalu tekan sinkronisasi kembali. " + err.message, "error");
     return false;
   }
@@ -1215,6 +1245,7 @@ function gantiTab(tabName, el) {
   if (tabName === "dashboard") muatDashboardMonitoring(false);
   if (tabName === "gallery") muatGaleriFoto(false);
   if (tabName === "checklist") muatChecklistProgres(false);
+  if (tabName === "notifications") renderPusatNotifikasi();
 }
 
 function validasiPilihToko() {
@@ -1470,6 +1501,59 @@ function updateDashboardStats() {
 
 
 
+
+/* ===== Stage 4: notification center (no backend/schema changes) ===== */
+let notificationItems=[];
+let notificationSentKeys=new Set();
+function setNotificationPermissionText(message){const el=document.getElementById("notification-permission");if(el)el.textContent=message;}
+async function aktifkanNotifikasiBrowser(){
+ if(!("Notification" in window)){setNotificationPermissionText("Browser ini belum mendukung notifikasi. Peringatan tetap tampil di aplikasi.");return;}
+ if(Notification.permission==="granted"){setNotificationPermissionText("✓ Notifikasi browser sudah aktif.");return;}
+ if(Notification.permission==="denied"){setNotificationPermissionText("Izin notifikasi diblokir di pengaturan browser. Peringatan aplikasi tetap aktif.");return;}
+ try{const permission=await Notification.requestPermission();setNotificationPermissionText(permission==="granted"?"✓ Notifikasi browser berhasil diaktifkan.":permission==="denied"?"Izin notifikasi ditolak.":"Izin notifikasi belum diberikan.");}
+ catch(err){setNotificationPermissionText("Tidak dapat meminta izin notifikasi pada perangkat ini.");}
+}
+function catatNotifikasiSistem(title,detail,kind="error"){
+ notificationItems.unshift({title,detail,kind,stamp:new Date()});
+ notificationItems=notificationItems.slice(0,80);renderPusatNotifikasi();
+}
+function kirimNotifikasiBrowser(item,key){
+ if(!("Notification" in window)||Notification.permission!=="granted"||document.visibilityState!=="visible"||notificationSentKeys.has(key))return;
+ notificationSentKeys.add(key);
+ try{new Notification(item.title,{body:item.detail,tag:key});}catch(err){console.warn("Browser notification:",err);}
+}
+function bangunNotifikasiLaporan(rows,date){
+ const byCode=new Map((rows||[]).map(row=>[row.kode_toko,row]));
+ const next=[];
+ listTokoData.forEach(t=>{
+  const row=byCode.get(t.kode);
+  if(!row){next.push({title:t.kode+" / "+t.nama+" belum mengirim",detail:"Belum ada laporan tersimpan untuk tanggal "+date+".",kind:"warning",icon:"⌛"});return;}
+  const photos=parseInt(row.jumlah_foto,10)||0;
+  if(photos===0)next.push({title:t.kode+" / "+t.nama+" belum memiliki foto",detail:"Laporan sudah ada, tetapi jumlah foto yang tersimpan masih 0.",kind:"warning",icon:"📷"});
+  if(!String(row.gps||"").trim())next.push({title:t.kode+" / "+t.nama+" tanpa data GPS",detail:"Data GPS tidak ditemukan pada laporan ini.",kind:"info",icon:"📍"});
+ });
+ if(!next.length)next.push({title:"Semua bukti laporan tersedia",detail:"Seluruh 20 toko sudah melapor, memiliki foto, dan mencatat GPS.",kind:"success",icon:"✓"});
+ notificationItems=next;
+ renderPusatNotifikasi();
+ if(date===tanggalLokalISO()){
+  next.slice(0,8).forEach(item=>{const key=date+"|"+item.title;kirimNotifikasiBrowser(item,key);});
+ }
+}
+function renderPusatNotifikasi(){
+ const list=document.getElementById("notification-list");if(!list)return;
+ const count=notificationItems.length;
+ const total=document.getElementById("notification-total");if(total)total.textContent=count;
+ const nav=document.getElementById("notification-nav-count");if(nav)nav.textContent=count>99?"99+":count;
+ list.innerHTML="";
+ if(!count){list.appendChild(buatElemenGaleri("div","gallery-empty","Tidak ada notifikasi untuk saat ini."));return;}
+ notificationItems.forEach(item=>{
+  const card=buatElemenGaleri("article","notification-card "+(item.kind==="error"?"error":item.kind==="success"?"success":item.kind==="info"?"info":""));
+  const icon=buatElemenGaleri("div","notification-icon",item.icon|| (item.kind==="error"?"⚠️":"🔔"));
+  const body=buatElemenGaleri("div","");body.append(buatElemenGaleri("div","notification-title",item.title),buatElemenGaleri("div","notification-detail",item.detail),buatElemenGaleri("div","notification-time",item.stamp?item.stamp.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):"Status laporan"));
+  card.append(icon,body);list.appendChild(card);
+ });
+}
+
 /* ===== Stage 3: read-only checklist from saved report evidence ===== */
 function buatCheckItem(label,done){const wrap=buatElemenGaleri("div","check-item");const dot=buatElemenGaleri("span","check-dot"+(done?" done":""),done?"✓":"!");wrap.append(dot,buatElemenGaleri("span","",label));return wrap;}
 async function muatChecklistProgres(showMessage=false){
@@ -1590,6 +1674,7 @@ function renderMonitorDashboard(rows, date) {
   const chart=document.getElementById("monitor-photo-chart");
   chart.innerHTML=sent.length?sent.map(t=>{const count=Math.max(0,Math.min(6,parseInt(byCode.get(t.kode).jumlah_foto,10)||0));return '<div class="monitor-photo-row"><div class="monitor-photo-top"><span>'+t.kode+' / '+t.nama+'</span><strong>'+count+'/6</strong></div><div class="monitor-photo-track"><div class="monitor-photo-fill" style="width:'+(count/6*100)+'%"></div></div></div>';}).join(''):'<div class="monitor-empty">Belum ada foto untuk ditampilkan.</div>';
   setMonitorState("✓ Data Supabase berhasil dimuat untuk "+new Date(date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+".","success");
+  bangunNotifikasiLaporan(rows,date);
 }
 async function muatDashboardMonitoring(showMessage=false) {
   const input=document.getElementById("monitor-date");
@@ -1607,6 +1692,7 @@ async function muatDashboardMonitoring(showMessage=false) {
   } catch(err) {
     if(request!==monitorDashboardRequest)return;
     console.error("Dashboard monitoring:",err);
+    catatNotifikasiSistem("Dashboard gagal memuat data",err.message||"Tidak dapat membaca laporan cloud.","error");
     setMonitorState("Gagal memuat data Supabase. Periksa koneksi lalu tekan Perbarui Data. "+err.message,"error");
   } finally {
     if(request===monitorDashboardRequest&&button){button.disabled=false;button.textContent="↻ Perbarui Data";}

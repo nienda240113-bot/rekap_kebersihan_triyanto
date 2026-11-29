@@ -838,6 +838,31 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 .notification-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #e8b24d;background:#102b4d;border-radius:8px;margin-top:12px}
 @media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* ===== Stage 5: analysis, Excel-compatible CSV and print-to-PDF ===== */
+.tab-menu{grid-template-columns:repeat(6,minmax(0,1fr))}
+.analysis-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(65,190,255,.3),transparent 38%),linear-gradient(135deg,#071a35,#17416f 65%,#075c87);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.analysis-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.analysis-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.analysis-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px}.analysis-filter label{margin:0 0 4px;color:#c9e6ff;font-size:10px}.analysis-filter input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}.analysis-filter button{grid-column:1/-1}
+.analysis-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.analysis-export-btn{border:0;border-radius:11px;padding:12px 9px;background:linear-gradient(135deg,#42d5bd,#2c9c8b);color:#052b32;font-size:10px;font-weight:900;cursor:pointer}.analysis-export-btn.secondary{background:linear-gradient(135deg,#54c7ed,#3c82e9);color:#071c3b}.analysis-export-btn:disabled{opacity:.45;cursor:not-allowed}
+.analysis-print-heading{padding:14px 0 8px;color:#edf7ff}.analysis-print-heading h2{font-size:16px;margin:0}.analysis-print-heading p{font-size:10px;color:#a9c3df;margin:5px 0}
+.analysis-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.analysis-kpis>div{padding:12px;border-radius:12px;background:#102b4d;border:1px solid rgba(133,174,225,.2);display:flex;flex-direction:column;gap:4px}.analysis-kpis strong{font-size:22px;color:#6de2ef}.analysis-kpis span{font-size:9px;color:#a9c3df}
+.analysis-table-panel{padding:13px;border-radius:15px;background:#102b4d;border:1px solid rgba(133,174,225,.2);margin-bottom:10px;color:#edf7ff}.analysis-table-panel h4{font-size:12px;margin:0 0 10px}.analysis-table-wrap{overflow:auto}.analysis-table{width:100%;border-collapse:collapse;min-width:540px;font-size:9px}.analysis-table th,.analysis-table td{padding:8px 7px;text-align:left;border-bottom:1px solid rgba(150,190,225,.17)}.analysis-table th{color:#6de2ef;font-weight:850}.analysis-table td{color:#c3d8eb}.analysis-print-foot{font-size:9px;color:#8eaccb;padding:8px 0}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-filter{grid-template-columns:1fr}.analysis-filter button{grid-column:auto}.analysis-kpis{grid-template-columns:repeat(2,1fr)}.analysis-actions{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body *{visibility:hidden!important}
+ #analysis-print-area,#analysis-print-area *{visibility:visible!important}
+ #analysis-print-area{position:absolute!important;left:0!important;top:0!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important}
+ #analysis-print-area .analysis-print-heading,#analysis-print-area .analysis-table-panel{background:#fff!important;color:#111!important;border:1px solid #ddd!important;box-shadow:none!important;break-inside:avoid}
+ #analysis-print-area .analysis-print-heading h2,#analysis-print-area .analysis-table-panel h4{color:#111!important}
+ #analysis-print-area .analysis-print-heading p,#analysis-print-area .analysis-table td,#analysis-print-area .analysis-print-foot{color:#333!important}
+ #analysis-print-area .analysis-kpis>div{background:#f2f6fa!important;border:1px solid #ddd!important}
+ #analysis-print-area .analysis-kpis strong,#analysis-print-area .analysis-kpis span,#analysis-print-area .analysis-table th{color:#111!important}
+ #analysis-print-area .analysis-table{min-width:0!important;font-size:8px!important}
+ #analysis-print-area .analysis-table th,#analysis-print-area .analysis-table td{border-bottom:1px solid #ccc!important;padding:6px 4px!important}
+}
+
 </style>
 </head>
 <body>
@@ -868,6 +893,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('gallery', this)">🖼️ Galeri Foto</button>
     <button class="tab-btn" onclick="gantiTab('checklist', this)">✅ Checklist Progres</button>
     <button class="tab-btn" onclick="gantiTab('notifications', this)">🔔 Notifikasi <span id="notification-nav-count" class="notification-nav-count">0</span></button>
+    <button class="tab-btn" onclick="gantiTab('analysis', this)">📈 Analisis & Ekspor</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -1027,6 +1053,36 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <p class="notification-note">Notifikasi dalam aplikasi diperbarui saat data dimuat. Notifikasi browser hanya muncul saat aplikasi sedang terbuka dan izin diberikan. Pemberitahuan saat aplikasi ditutup memerlukan layanan push dan konfigurasi server tambahan.</p>
   </div>
 
+  <div id="tab-analysis" class="tab-content">
+    <section class="analysis-hero">
+      <div class="monitor-eyebrow">AREA REPORTING & INSIGHTS</div>
+      <h4>📈 Analisis dan Ekspor Laporan</h4>
+      <p>Rekap aktivitas toko dari data yang tersimpan di Supabase untuk periode pilihan.</p>
+      <div class="analysis-filter">
+        <div><label for="analysis-start">Dari tanggal</label><input type="date" id="analysis-start"></div>
+        <div><label for="analysis-end">Sampai tanggal</label><input type="date" id="analysis-end"></div>
+        <button type="button" class="monitor-refresh" id="analysis-load" onclick="muatAnalisisLaporan()">↻ Analisis Periode</button>
+      </div>
+      <div id="analysis-state" class="monitor-state" role="status" aria-live="polite">Pilih periode untuk memulai analisis.</div>
+    </section>
+    <div class="analysis-actions">
+      <button type="button" class="analysis-export-btn" onclick="eksporAnalisisCSV()" id="analysis-csv" disabled>⬇️ Ekspor Excel (CSV)</button>
+      <button type="button" class="analysis-export-btn secondary" onclick="cetakAnalisisPDF()" id="analysis-pdf" disabled>🖨️ Cetak / Simpan PDF</button>
+    </div>
+    <div id="analysis-print-area">
+      <div class="analysis-print-heading"><h2>DAILY ACTIVITY AREA — LAPORAN ANALISIS</h2><p id="analysis-period-label">Periode belum dipilih</p></div>
+      <div class="analysis-kpis">
+        <div><strong id="analysis-stores">—</strong><span>Toko melapor</span></div>
+        <div><strong id="analysis-reports">—</strong><span>Total laporan</span></div>
+        <div><strong id="analysis-photos">—</strong><span>Total foto</span></div>
+        <div><strong id="analysis-completeness">—%</strong><span>Cakupan toko</span></div>
+      </div>
+      <section class="analysis-table-panel"><h4>Ringkasan per Toko</h4><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Kode</th><th>Nama Toko</th><th>Laporan</th><th>Foto</th><th>GPS</th><th>Catatan</th></tr></thead><tbody id="analysis-store-body"><tr><td colspan="6">Belum ada data.</td></tr></tbody></table></div></section>
+      <section class="analysis-table-panel"><h4>Detail Laporan</h4><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Tanggal</th><th>Kode</th><th>Nama Toko</th><th>Foto</th><th>GPS</th><th>Catatan</th></tr></thead><tbody id="analysis-detail-body"><tr><td colspan="6">Belum ada data.</td></tr></tbody></table></div></section>
+      <p class="analysis-print-foot">Sumber: Supabase Daily Activity Area. Dokumen dibuat otomatis dari laporan yang tersimpan.</p>
+    </div>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1158,6 +1214,11 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const analysisEnd = document.getElementById("analysis-end");
+  const analysisStart = document.getElementById("analysis-start");
+  if (analysisEnd) analysisEnd.value = tanggalLokalISO();
+  if (analysisStart) { const d=new Date(); d.setDate(1); analysisStart.value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"; }
+
   const checkDateInput = document.getElementById("check-date");
   if (checkDateInput) checkDateInput.value = tanggalLokalISO();
 
@@ -1246,6 +1307,7 @@ function gantiTab(tabName, el) {
   if (tabName === "gallery") muatGaleriFoto(false);
   if (tabName === "checklist") muatChecklistProgres(false);
   if (tabName === "notifications") renderPusatNotifikasi();
+  if (tabName === "analysis") { const btn=document.getElementById("analysis-load"); if(btn&&!analysisRowsAktif.length) muatAnalisisLaporan(); }
 }
 
 function validasiPilihToko() {
@@ -1501,6 +1563,56 @@ function updateDashboardStats() {
 
 
 
+
+
+/* ===== Stage 5: reporting analytics ===== */
+let analysisRowsAktif=[];
+let analysisStoreSummary=[];
+function setAnalysisState(message,kind=""){const el=document.getElementById("analysis-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
+function analysisCell(value){const td=document.createElement("td");td.textContent=value===null||value===undefined||value===""?"—":String(value);return td;}
+async function muatAnalisisLaporan(){
+ const start=document.getElementById("analysis-start").value,end=document.getElementById("analysis-end").value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end){setAnalysisState("Rentang tanggal tidak valid. Periksa tanggal mulai dan akhir.","error");return;}
+ const btn=document.getElementById("analysis-load");btn.disabled=true;btn.textContent="Menganalisis...";
+ setAnalysisState("Mengambil dan menghitung laporan periode terpilih...");
+ try{
+  const rows=await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,gps,catatan&report_date=gte."+encodeURIComponent(start)+"&report_date=lte."+encodeURIComponent(end)+"&order=report_date.asc,kode_toko.asc");
+  analysisRowsAktif=rows||[];
+  const summary=new Map();
+  analysisRowsAktif.forEach(row=>{
+   if(!summary.has(row.kode_toko))summary.set(row.kode_toko,{kode:row.kode_toko,nama:row.nama_toko||"",laporan:0,foto:0,gps:0,catatan:0});
+   const item=summary.get(row.kode_toko);item.laporan++;item.foto+=parseInt(row.jumlah_foto,10)||0;if(String(row.gps||"").trim())item.gps++;if(String(row.catatan||"").trim())item.catatan++;
+  });
+  analysisStoreSummary=listTokoData.map(t=>summary.get(t.kode)||{kode:t.kode,nama:t.nama,laporan:0,foto:0,gps:0,catatan:0});
+  const stores=summary.size,reports=analysisRowsAktif.length,photos=analysisRowsAktif.reduce((n,r)=>n+(parseInt(r.jumlah_foto,10)||0),0);
+  document.getElementById("analysis-stores").textContent=stores;
+  document.getElementById("analysis-reports").textContent=reports;
+  document.getElementById("analysis-photos").textContent=photos;
+  document.getElementById("analysis-completeness").textContent=Math.round(stores/listTokoData.length*100)+"%";
+  document.getElementById("analysis-period-label").textContent="Periode "+new Date(start+"T00:00:00").toLocaleDateString("id-ID")+" sampai "+new Date(end+"T00:00:00").toLocaleDateString("id-ID");
+  const storeBody=document.getElementById("analysis-store-body");storeBody.innerHTML="";
+  analysisStoreSummary.forEach(item=>{const tr=document.createElement("tr");[item.kode,item.nama,item.laporan,item.foto,item.gps,item.catatan].forEach(v=>tr.appendChild(analysisCell(v)));storeBody.appendChild(tr);});
+  const detailBody=document.getElementById("analysis-detail-body");detailBody.innerHTML="";
+  if(!reports){const tr=document.createElement("tr");const td=analysisCell("Tidak ada laporan pada periode ini.");td.colSpan=6;tr.appendChild(td);detailBody.appendChild(tr);}
+  else analysisRowsAktif.forEach(row=>{const tr=document.createElement("tr");[row.report_date,row.kode_toko,row.nama_toko,parseInt(row.jumlah_foto,10)||0,String(row.gps||"").trim()?"Ada":"Tidak ada",row.catatan].forEach(v=>tr.appendChild(analysisCell(v)));detailBody.appendChild(tr);});
+  document.getElementById("analysis-csv").disabled=!reports;
+  document.getElementById("analysis-pdf").disabled=!reports;
+  setAnalysisState("✓ Analisis selesai. "+reports+" laporan dari "+stores+" toko ditemukan.","success");
+ }catch(err){console.error("Analisis laporan:",err);setAnalysisState("Gagal memuat analisis: "+err.message,"error");}
+ finally{btn.disabled=false;btn.textContent="↻ Analisis Periode";}
+}
+function csvField(value){const v=String(value===null||value===undefined?"":value);return '"'+v.replace(/"/g,'""')+'"';}
+function eksporAnalisisCSV(){
+ if(!analysisRowsAktif.length){setAnalysisState("Muat analisis terlebih dahulu sebelum ekspor.","error");return;}
+ const start=document.getElementById("analysis-start").value,end=document.getElementById("analysis-end").value;
+ const lines=["sep=;","Kode Toko;Nama Toko;Jumlah Laporan;Jumlah Foto;Laporan dengan GPS;Laporan dengan Catatan"];
+ analysisStoreSummary.forEach(r=>lines.push([r.kode,r.nama,r.laporan,r.foto,r.gps,r.catatan].map(csvField).join(";")));
+ lines.push("","Detail Laporan","Tanggal;Kode Toko;Nama Toko;Jumlah Foto;GPS;Catatan");
+ analysisRowsAktif.forEach(r=>lines.push([r.report_date,r.kode_toko,r.nama_toko,parseInt(r.jumlah_foto,10)||0,String(r.gps||"").trim()?"Ada":"Tidak ada",r.catatan].map(csvField).join(";")));
+ const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Daily-Activity-"+start+"-sampai-"+end+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function cetakAnalisisPDF(){if(!analysisRowsAktif.length){setAnalysisState("Muat analisis terlebih dahulu sebelum membuat PDF.","error");return;}window.print();}
 
 /* ===== Stage 4: notification center (no backend/schema changes) ===== */
 let notificationItems=[];

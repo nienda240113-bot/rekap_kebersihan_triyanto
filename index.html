@@ -1711,6 +1711,7 @@ function setCloudSyncResult(ok,error=""){
  cloudLastSyncAt=new Date().toISOString();cloudLastSyncOk=String(!!ok);
  localStorage.setItem("cloud_last_sync_at",cloudLastSyncAt);localStorage.setItem("cloud_last_sync_ok",cloudLastSyncOk);
  if(error){cloudLastError=error;localStorage.setItem("cloud_last_error",error);}
+ else if(ok){cloudLastError="";localStorage.removeItem("cloud_last_error");}
  updateCloudStatusUI();
 }
 function setCloudUploadResult(ok,error=""){
@@ -1727,6 +1728,7 @@ async function periksaStatusCloud(showMessage=false){
   await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date&limit=1");
   document.getElementById("cloud-api").textContent="TERHUBUNG";
   document.getElementById("cloud-api-detail").textContent="Supabase API merespons";
+  cloudLastError="";localStorage.removeItem("cloud_last_error");document.getElementById("cloud-last-error").textContent="Tidak ada pesan error yang tercatat.";
   if(showMessage){const el=document.getElementById("cloud-overall-state");el.textContent="✓ Koneksi internet dan Supabase berhasil diperiksa.";el.className="monitor-state success";}
   return true;
  }catch(err){

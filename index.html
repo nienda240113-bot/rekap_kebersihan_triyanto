@@ -881,6 +881,12 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 
   <!-- TAB 2: DASHBOARD MONITORING PREMIUM -->
   <div id="tab-dashboard" class="tab-content">
+    <!-- Elemen kompatibilitas untuk fungsi dashboard lama; tetap dipertahankan agar alur lama aman. -->
+    <div hidden aria-hidden="true">
+      <p id="dash-info-text"></p>
+      <div id="dash-progress-bar"></div>
+      <div id="dash-detail-stats"></div>
+    </div>
     <section class="monitor-hero">
       <div class="monitor-eyebrow">AREA PERFORMANCE CENTER</div>
       <h4>📊 Dashboard Monitoring Area</h4>

@@ -797,6 +797,20 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 @media(max-width:520px){.monitor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-columns{grid-template-columns:1fr}.monitor-photo-chart{grid-template-columns:1fr}.monitor-hero{padding:16px}.monitor-filter{grid-template-columns:1fr}.monitor-filter label{grid-column:auto}.monitor-refresh{width:100%}}
 @media(prefers-reduced-motion:reduce){.monitor-progress{transition:none}}
 
+
+/* ===== Stage 2: read-only cloud photo gallery ===== */
+.tab-menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(40,180,255,.35),transparent 38%),linear-gradient(135deg,#071a35,#12416f 65%,#087f9b);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.gallery-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.gallery-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.gallery-filter{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}.gallery-filter label{margin:0;color:#c9e6ff;font-size:10px}.gallery-filter input,.gallery-filter select{width:100%;min-width:0;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}.gallery-filter select option{color:#10243e;background:#fff}.gallery-filter button{grid-column:1/-1}
+.gallery-summary{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:10px 13px;margin-bottom:10px;border:1px solid rgba(133,174,225,.2);border-radius:13px;background:#102b4d;color:#a9c3df;font-size:10px}.gallery-summary strong{font-size:19px;color:#6de2ef;margin-left:8px}.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gallery-card{overflow:hidden;border:1px solid rgba(133,174,225,.22);border-radius:15px;background:linear-gradient(145deg,#102b4d,#0b1e37);color:#eef7ff;box-shadow:0 8px 20px rgba(8,28,62,.12)}
+.gallery-card-cover{width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:#183453}.gallery-card-body{padding:10px}.gallery-card-title{font-size:11px;font-weight:850}.gallery-card-meta{font-size:9px;color:#9bb8d7;margin-top:4px}.gallery-card-button{margin-top:9px;width:100%;border:0;border-radius:9px;padding:9px;background:linear-gradient(135deg,#45d7e8,#368cff);color:#061c3b;font-size:10px;font-weight:850}
+.gallery-empty{grid-column:1/-1;padding:25px 12px;text-align:center;border:1px dashed #466584;border-radius:15px;color:#9bb8d7;font-size:11px}
+.gallery-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(2,10,24,.88);display:flex;align-items:center;justify-content:center;padding:14px}.gallery-lightbox[hidden]{display:none}.gallery-lightbox-panel{width:min(900px,100%);max-height:92vh;overflow:auto;border:1px solid #41658a;border-radius:18px;background:#0b1e37;padding:14px;color:#eef7ff}.gallery-lightbox-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.gallery-lightbox-head button{border:0;border-radius:9px;padding:8px 12px;background:#23476a;color:#fff;font-size:16px}.gallery-lightbox-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-lightbox-images img{width:100%;max-height:55vh;object-fit:contain;background:#061326;border-radius:10px}.gallery-lightbox-note{grid-column:1/-1;color:#9bb8d7;font-size:10px;text-align:center;padding:14px}
+@media(max-width:480px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-filter{grid-template-columns:1fr}.gallery-filter button{grid-column:auto}.gallery-lightbox-images{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.gallery-card{transition:none}}
+
 </style>
 </head>
 <body>
@@ -824,6 +838,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
   <div class="tab-menu">
     <button class="tab-btn active" onclick="gantiTab('input', this)">📝 Input Laporan</button>
     <button class="tab-btn" onclick="gantiTab('dashboard', this)">📊 Dashboard & Grafik</button>
+    <button class="tab-btn" onclick="gantiTab('gallery', this)">🖼️ Galeri Foto</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -927,6 +942,32 @@ button:focus-visible, a:focus-visible, select:focus-visible,
       <div class="monitor-panel-heading"><div><span class="monitor-eyebrow">PHOTO OVERVIEW</span><h4>Jumlah Foto per Toko</h4></div><small>Maks. 6 foto/laporan</small></div>
       <div id="monitor-photo-chart" class="monitor-photo-chart"><div class="monitor-empty">Data belum dimuat.</div></div>
     </section>
+  </div>
+
+  <!-- TAB 3: GALERI FOTO CLOUD — READ ONLY -->
+  <div id="tab-gallery" class="tab-content">
+    <section class="gallery-hero">
+      <div class="monitor-eyebrow">CLOUD PHOTO ARCHIVE</div>
+      <h4>🖼️ Galeri Foto Seluruh Toko</h4>
+      <p>Lihat dokumentasi aktivitas yang sudah tersimpan di Supabase.</p>
+      <div class="gallery-filter">
+        <label for="gallery-date">Tanggal laporan</label>
+        <input type="date" id="gallery-date">
+        <label for="gallery-store">Filter toko</label>
+        <select id="gallery-store"><option value="">Semua toko</option></select>
+        <button type="button" id="gallery-refresh" class="monitor-refresh" onclick="muatGaleriFoto(true)">↻ Muat Galeri</button>
+      </div>
+      <div id="gallery-state" class="monitor-state" role="status" aria-live="polite">Pilih tanggal lalu muat galeri.</div>
+    </section>
+    <div class="gallery-summary"><strong id="gallery-report-count">—</strong><span>laporan ditemukan</span><strong id="gallery-photo-count">—</strong><span>foto tersimpan</span></div>
+    <div id="gallery-grid" class="gallery-grid"><div class="monitor-empty">Galeri belum dimuat.</div></div>
+  </div>
+
+  <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
+    <div class="gallery-lightbox-panel">
+      <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
+      <div id="gallery-lightbox-images" class="gallery-lightbox-images"></div>
+    </div>
   </div>
 
   <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
@@ -1052,6 +1093,11 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const galleryDateInput = document.getElementById("gallery-date");
+  if (galleryDateInput) galleryDateInput.value = tanggalLokalISO();
+  const galleryStoreSelect = document.getElementById("gallery-store");
+  if (galleryStoreSelect) listTokoData.forEach(t => { const option=document.createElement("option"); option.value=t.kode; option.textContent=t.kode+" / "+t.nama; galleryStoreSelect.appendChild(option); });
+
   const monitorDateInput = document.getElementById("monitor-date");
   if (monitorDateInput) monitorDateInput.value = tanggalLokalISO();
 
@@ -1129,6 +1175,7 @@ function gantiTab(tabName, el) {
   document.getElementById(`tab-${tabName}`).classList.add('active');
   el.classList.add("active");
   if (tabName === "dashboard") muatDashboardMonitoring(false);
+  if (tabName === "gallery") muatGaleriFoto(false);
 }
 
 function validasiPilihToko() {
@@ -1381,6 +1428,63 @@ function updateDashboardStats() {
   `;
 }
 
+
+
+/* ===== Stage 2: Supabase photo gallery (read-only, no delete actions) ===== */
+let galeriRowsAktif=[];
+function setGalleryState(message,kind=""){const el=document.getElementById("gallery-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
+function urlFotoPublik(path){
+  if(!path)return "";
+  return SUPABASE_URL+"/storage/v1/object/public/"+SUPABASE_BUCKET+"/"+String(path).split("/").map(part=>encodeURIComponent(part)).join("/");
+}
+function buatElemenGaleri(tag,cls,txt){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(txt!==undefined)el.textContent=txt;
+  return el;
+}
+async function muatGaleriFoto(showMessage=false){
+  const dateEl=document.getElementById("gallery-date"),storeEl=document.getElementById("gallery-store");
+  if(!dateEl||!storeEl)return;
+  const date=dateEl.value,code=storeEl.value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){setGalleryState("Pilih tanggal laporan yang valid.","error");return;}
+  const button=document.getElementById("gallery-refresh");if(button){button.disabled=true;button.textContent="Memuat...";}
+  setGalleryState("Mengambil foto dari arsip Supabase...");
+  const grid=document.getElementById("gallery-grid");grid.innerHTML="";
+  try{
+    let path="/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,collage_url,photo_paths,updated_at&report_date=eq."+encodeURIComponent(date)+"&order=kode_toko.asc";
+    if(code)path+="&kode_toko=eq."+encodeURIComponent(code);
+    const rows=await supabaseFetch(path);
+    galeriRowsAktif=rows||[];
+    const reportCount=galeriRowsAktif.length;
+    const photoCount=galeriRowsAktif.reduce((n,row)=>n+(parseInt(row.jumlah_foto,10)||0),0);
+    document.getElementById("gallery-report-count").textContent=reportCount;
+    document.getElementById("gallery-photo-count").textContent=photoCount;
+    if(!reportCount){grid.appendChild(buatElemenGaleri("div","gallery-empty","Belum ada laporan foto pada tanggal dan filter toko ini."));setGalleryState("Tidak ada laporan foto untuk filter yang dipilih.","success");return;}
+    galeriRowsAktif.forEach((row,index)=>{
+      const card=buatElemenGaleri("article","gallery-card");
+      const cover=buatElemenGaleri("img","gallery-card-cover");cover.loading="lazy";cover.alt="Kolase foto "+row.kode_toko;cover.src=row.collage_url||((row.photo_paths||[])[0]?urlFotoPublik(row.photo_paths[0]):"");cover.onerror=()=>{cover.style.display="none";};
+      const body=buatElemenGaleri("div","gallery-card-body");
+      body.appendChild(buatElemenGaleri("div","gallery-card-title",(row.kode_toko||"")+" / "+(row.nama_toko||"Toko")));
+      body.appendChild(buatElemenGaleri("div","gallery-card-meta",(parseInt(row.jumlah_foto,10)||0)+" foto • "+new Date(row.report_date+"T00:00:00").toLocaleDateString("id-ID")));
+      const open=buatElemenGaleri("button","gallery-card-button","Lihat foto asli");open.type="button";open.addEventListener("click",()=>bukaGaleriFoto(index));body.appendChild(open);
+      card.append(cover,body);grid.appendChild(card);
+    });
+    setGalleryState("✓ "+reportCount+" laporan dan "+photoCount+" foto berhasil dimuat dari Supabase.","success");
+  }catch(err){console.error("Galeri Supabase:",err);grid.appendChild(buatElemenGaleri("div","gallery-empty","Galeri gagal dimuat. Periksa koneksi lalu coba lagi."));setGalleryState("Gagal memuat galeri: "+err.message,"error");}
+  finally{if(button){button.disabled=false;button.textContent="↻ Muat Galeri";}}
+}
+function bukaGaleriFoto(index){
+  const row=galeriRowsAktif[index];if(!row)return;
+  const modal=document.getElementById("gallery-lightbox"),images=document.getElementById("gallery-lightbox-images");
+  document.getElementById("gallery-lightbox-title").textContent=(row.kode_toko||"")+" / "+(row.nama_toko||"")+" — "+(parseInt(row.jumlah_foto,10)||0)+" foto";
+  images.innerHTML="";
+  const paths=Array.isArray(row.photo_paths)?row.photo_paths:[];
+  if(!paths.length){images.appendChild(buatElemenGaleri("div","gallery-lightbox-note","Foto asli tidak tersedia pada laporan ini. Coba lihat kolase laporan."));if(row.collage_url){const img=buatElemenGaleri("img","");img.src=row.collage_url;img.alt="Kolase "+row.kode_toko;images.appendChild(img);}}
+  else paths.forEach((path,i)=>{const img=buatElemenGaleri("img","");img.loading="lazy";img.src=urlFotoPublik(path);img.alt="Foto "+(i+1)+" "+row.kode_toko;img.onerror=()=>{img.replaceWith(buatElemenGaleri("div","gallery-lightbox-note","Foto "+(i+1)+" tidak dapat dimuat."));};images.appendChild(img);});
+  modal.hidden=false;document.body.style.overflow="hidden";
+}
+function tutupGaleriFoto(){const modal=document.getElementById("gallery-lightbox");if(modal)modal.hidden=true;document.body.style.overflow="";}
 
 /* ===== Stage 1: live monitoring dashboard (read-only Supabase query) ===== */
 let monitorDashboardRequest = 0;

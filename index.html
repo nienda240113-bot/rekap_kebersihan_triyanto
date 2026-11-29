@@ -863,6 +863,18 @@ button:focus-visible, a:focus-visible, select:focus-visible,
  #analysis-print-area .analysis-table th,#analysis-print-area .analysis-table td{border-bottom:1px solid #ccc!important;padding:6px 4px!important}
 }
 
+
+/* ===== Stage 6: side-by-side photo comparison ===== */
+.tab-menu{grid-template-columns:repeat(7,minmax(0,1fr))}
+.compare-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(60,220,190,.28),transparent 38%),linear-gradient(135deg,#071a35,#12416f 65%,#087f83);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.compare-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.compare-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.compare-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.compare-controls label{margin:0 0 4px;color:#c9e6ff;font-size:10px}.compare-controls input,.compare-controls select{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}.compare-controls select option{background:#fff;color:#123}.compare-controls button{grid-column:1/-1}
+.compare-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.compare-panel{min-width:0;padding:12px;border-radius:16px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff}
+.compare-panel-head{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.compare-panel-head span{font-size:9px;letter-spacing:1.5px;color:#6de2ef;font-weight:850}.compare-panel-head strong{font-size:11px}
+.compare-view{display:flex;flex-direction:column;gap:8px}.compare-cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#061326}.compare-meta{font-size:9px;color:#a9c3df;line-height:1.5}.compare-view-button{border:0;border-radius:9px;padding:9px;background:linear-gradient(135deg,#45d7e8,#368cff);color:#061c3b;font-size:10px;font-weight:850}
+.compare-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px;margin-top:12px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-controls{grid-template-columns:1fr}.compare-controls button{grid-column:auto}.compare-columns{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -894,6 +906,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('checklist', this)">✅ Checklist Progres</button>
     <button class="tab-btn" onclick="gantiTab('notifications', this)">🔔 Notifikasi <span id="notification-nav-count" class="notification-nav-count">0</span></button>
     <button class="tab-btn" onclick="gantiTab('analysis', this)">📈 Analisis & Ekspor</button>
+    <button class="tab-btn" onclick="gantiTab('compare', this)">↔️ Banding Foto</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -1083,6 +1096,26 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     </div>
   </div>
 
+  <div id="tab-compare" class="tab-content">
+    <section class="compare-hero">
+      <div class="monitor-eyebrow">VISUAL PROGRESS REVIEW</div>
+      <h4>↔️ Perbandingan Foto Sebelum & Sesudah</h4>
+      <p>Pilih satu toko dan dua tanggal untuk membandingkan dokumentasi yang tersimpan.</p>
+      <div class="compare-controls">
+        <div><label for="compare-store">Pilih toko</label><select id="compare-store"><option value="">Pilih toko</option></select></div>
+        <div><label for="compare-before-date">Tanggal sebelumnya</label><input type="date" id="compare-before-date"></div>
+        <div><label for="compare-after-date">Tanggal terbaru</label><input type="date" id="compare-after-date"></div>
+        <button type="button" class="monitor-refresh" id="compare-load" onclick="muatPerbandinganFoto()">↔️ Bandingkan Foto</button>
+      </div>
+      <div id="compare-state" class="monitor-state" role="status" aria-live="polite">Pilih toko dan tanggal.</div>
+    </section>
+    <div class="compare-columns">
+      <section class="compare-panel"><div class="compare-panel-head"><span>SEBELUM</span><strong id="compare-before-label">—</strong></div><div id="compare-before-view" class="compare-view"><div class="monitor-empty">Belum ada foto dipilih.</div></div></section>
+      <section class="compare-panel"><div class="compare-panel-head"><span>SESUDAH</span><strong id="compare-after-label">—</strong></div><div id="compare-after-view" class="compare-view"><div class="monitor-empty">Belum ada foto dipilih.</div></div></section>
+    </div>
+    <p class="compare-note">Perbandingan menggunakan kolase dan foto asli yang tersedia di Supabase. Foto tidak diubah atau ditimpa oleh fitur ini.</p>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1214,6 +1247,13 @@ function installAplikasi() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const compareStore = document.getElementById("compare-store");
+  if (compareStore) listTokoData.forEach(t => { const option=document.createElement("option"); option.value=t.kode; option.textContent=t.kode+" / "+t.nama; compareStore.appendChild(option); });
+  const compareAfter = document.getElementById("compare-after-date");
+  if (compareAfter) compareAfter.value = tanggalLokalISO();
+  const compareBefore = document.getElementById("compare-before-date");
+  if (compareBefore) { const d=new Date(); d.setDate(d.getDate()-1); compareBefore.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
   const analysisEnd = document.getElementById("analysis-end");
   const analysisStart = document.getElementById("analysis-start");
   if (analysisEnd) analysisEnd.value = tanggalLokalISO();
@@ -1308,6 +1348,7 @@ function gantiTab(tabName, el) {
   if (tabName === "checklist") muatChecklistProgres(false);
   if (tabName === "notifications") renderPusatNotifikasi();
   if (tabName === "analysis") { const btn=document.getElementById("analysis-load"); if(btn&&!analysisRowsAktif.length) muatAnalisisLaporan(); }
+  if (tabName === "compare") { /* pilih toko dan tanggal sebelum memuat */ }
 }
 
 function validasiPilihToko() {
@@ -1564,6 +1605,43 @@ function updateDashboardStats() {
 
 
 
+
+
+/* ===== Stage 6: compare two saved photo reports ===== */
+function setCompareState(message,kind=""){const el=document.getElementById("compare-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
+function renderCompareSide(targetId,labelId,row,date){
+ const target=document.getElementById(targetId);target.innerHTML="";
+ document.getElementById(labelId).textContent=new Date(date+"T00:00:00").toLocaleDateString("id-ID");
+ if(!row){target.appendChild(buatElemenGaleri("div","gallery-empty","Tidak ada laporan toko ini pada tanggal tersebut."));return;}
+ const paths=Array.isArray(row.photo_paths)?row.photo_paths:[];
+ const cover=row.collage_url||(paths[0]?urlFotoPublik(paths[0]):"");
+ if(cover){const img=buatElemenGaleri("img","compare-cover");img.src=cover;img.alt="Kolase "+row.kode_toko+" "+date;img.onerror=()=>{img.replaceWith(buatElemenGaleri("div","gallery-empty","Foto kolase tidak dapat dimuat."));};target.appendChild(img);}
+ else target.appendChild(buatElemenGaleri("div","gallery-empty","Foto tidak tersedia."));
+ target.appendChild(buatElemenGaleri("div","compare-meta",(parseInt(row.jumlah_foto,10)||0)+" foto • GPS: "+(String(row.gps||"").trim()?"Tercatat":"Tidak tercatat")));
+ if(paths.length){const btn=buatElemenGaleri("button","compare-view-button","Lihat "+paths.length+" foto asli");btn.type="button";btn.addEventListener("click",()=>bukaFotoPerbandingan(row));target.appendChild(btn);}
+}
+async function muatPerbandinganFoto(){
+ const code=document.getElementById("compare-store").value,before=document.getElementById("compare-before-date").value,after=document.getElementById("compare-after-date").value;
+ if(!code||!/^\d{4}-\d{2}-\d{2}$/.test(before)||!/^\d{4}-\d{2}-\d{2}$/.test(after)||before===after){setCompareState("Pilih toko, dua tanggal yang valid, dan tanggalnya harus berbeda.","error");return;}
+ const btn=document.getElementById("compare-load");btn.disabled=true;btn.textContent="Memuat...";
+ setCompareState("Mengambil dua laporan dari Supabase...");
+ try{
+  const query=date=>supabaseFetch("/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,collage_url,photo_paths,gps&report_date=eq."+encodeURIComponent(date)+"&kode_toko=eq."+encodeURIComponent(code)+"&limit=1");
+  const [beforeRows,afterRows]=await Promise.all([query(before),query(after)]);
+  const oldRow=(beforeRows||[])[0]||null,newRow=(afterRows||[])[0]||null;
+  renderCompareSide("compare-before-view","compare-before-label",oldRow,before);
+  renderCompareSide("compare-after-view","compare-after-label",newRow,after);
+  setCompareState("✓ Perbandingan selesai. "+(oldRow?"Foto sebelumnya tersedia. ":"Tidak ada foto sebelumnya. ")+(newRow?"Foto terbaru tersedia.":"Tidak ada foto terbaru."),"success");
+ }catch(err){console.error("Perbandingan foto:",err);setCompareState("Gagal memuat perbandingan: "+err.message,"error");}
+ finally{btn.disabled=false;btn.textContent="↔️ Bandingkan Foto";}
+}
+function bukaFotoPerbandingan(row){
+ const modal=document.getElementById("gallery-lightbox"),images=document.getElementById("gallery-lightbox-images");
+ document.getElementById("gallery-lightbox-title").textContent=(row.kode_toko||"")+" / "+(row.nama_toko||"")+" — Foto "+row.report_date;
+ images.innerHTML="";
+ (row.photo_paths||[]).forEach((path,i)=>{const img=buatElemenGaleri("img","");img.loading="lazy";img.src=urlFotoPublik(path);img.alt="Foto "+(i+1)+" "+row.kode_toko;img.onerror=()=>img.replaceWith(buatElemenGaleri("div","gallery-lightbox-note","Foto "+(i+1)+" tidak dapat dimuat."));images.appendChild(img);});
+ modal.hidden=false;document.body.style.overflow="hidden";
+}
 
 /* ===== Stage 5: reporting analytics ===== */
 let analysisRowsAktif=[];

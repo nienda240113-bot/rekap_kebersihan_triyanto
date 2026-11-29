@@ -901,6 +901,20 @@ button:focus-visible, a:focus-visible, select:focus-visible,
 .cloud-diagnostic{padding:10px;border-radius:10px;background:rgba(255,255,255,.055);font-size:9px;color:#a9c3df;line-height:1.5;overflow-wrap:anywhere}.cloud-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px}
 @media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.cloud-actions{grid-template-columns:1fr}}
 
+
+/* ===== Stage 10: read-only GPS location map ===== */
+.tab-menu{grid-template-columns:repeat(10,minmax(0,1fr))}
+.map-hero{padding:19px;border-radius:20px;color:#eef7ff;background:radial-gradient(circle at 95% 0%,rgba(60,220,190,.28),transparent 38%),linear-gradient(135deg,#071a35,#12416f 65%,#087f83);margin-bottom:12px;box-shadow:0 12px 30px rgba(8,28,62,.14)}
+.map-hero h4{margin:0!important;font-size:16px!important;color:#fff!important}.map-hero p{font-size:11px;color:#c6def7;margin:7px 0 14px}
+.map-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.map-controls label{margin:0 0 4px;color:#c9e6ff;font-size:10px}.map-controls input,.map-controls select{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;padding:10px;font:inherit;color-scheme:dark}.map-controls select option{background:#fff;color:#123}.map-controls button{grid-column:1/-1}
+.map-location-panel{padding:14px;border-radius:16px;background:linear-gradient(145deg,#102b4d,#0b1e37);border:1px solid rgba(133,174,225,.2);color:#edf7ff}
+.map-location-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.map-location-heading strong{font-size:12px}.map-coordinate{font-size:10px;color:#a9c3df;margin-bottom:10px}
+.map-frame-wrap{position:relative;overflow:hidden;border-radius:12px;background:#dbe8ee;min-height:260px;aspect-ratio:16/10}.map-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.map-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#102b4d;color:#9bb8d7;font-size:10px}.map-placeholder[hidden]{display:none}
+.map-external-link{display:inline-block;margin-top:10px;padding:10px 13px;border-radius:10px;background:linear-gradient(135deg,#54e0b0,#20a87c);color:#052b20;font-size:10px;font-weight:900;text-decoration:none}
+.map-report-meta{font-size:9px;color:#a9c3df;line-height:1.5;margin-top:9px}
+.map-note{font-size:9px;line-height:1.5;color:#9bb8d7;padding:10px 12px;border-left:3px solid #40c8d7;background:#102b4d;border-radius:8px;margin-top:12px}
+@media(max-width:520px){.tab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.map-controls{grid-template-columns:1fr}.map-controls button{grid-column:auto}.map-frame-wrap{aspect-ratio:4/3;min-height:240px}}
+
 </style>
 </head>
 <body>
@@ -935,6 +949,7 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <button class="tab-btn" onclick="gantiTab('compare', this)">↔️ Banding Foto</button>
     <button class="tab-btn" onclick="gantiTab('assistant', this)">🤖 Asisten Area</button>
     <button class="tab-btn" onclick="gantiTab('cloud', this)">☁️ Status Cloud</button>
+    <button class="tab-btn" onclick="gantiTab('map', this)">📍 Peta Lokasi</button>
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
@@ -1181,6 +1196,28 @@ button:focus-visible, a:focus-visible, select:focus-visible,
     <p class="cloud-note">Status koneksi diperiksa dengan permintaan baca ringan ke Supabase. Indikator ini tidak mengubah data laporan maupun foto.</p>
   </div>
 
+  <div id="tab-map" class="tab-content">
+    <section class="map-hero">
+      <div class="monitor-eyebrow">GPS LOCATION VIEWER</div>
+      <h4>📍 Peta Lokasi Dokumentasi</h4>
+      <p>Menampilkan titik GPS dari laporan yang benar-benar tersimpan. Fitur ini hanya membaca data dan tidak mengubah lokasi atau laporan.</p>
+      <div class="map-controls">
+        <div><label for="map-date">Tanggal laporan</label><input type="date" id="map-date"></div>
+        <div><label for="map-store">Pilih toko</label><select id="map-store"><option value="">Pilih toko</option></select></div>
+        <button type="button" class="monitor-refresh" id="map-load" onclick="muatPetaLokasi()">📍 Tampilkan Lokasi</button>
+      </div>
+      <div id="map-state" class="monitor-state" role="status" aria-live="polite">Pilih toko dan tanggal untuk melihat GPS laporan.</div>
+    </section>
+    <section class="map-location-panel">
+      <div class="map-location-heading"><span class="monitor-eyebrow">SAVED GPS COORDINATES</span><strong id="map-store-title">Lokasi belum dipilih</strong></div>
+      <div class="map-coordinate" id="map-coordinates">Koordinat GPS belum dimuat.</div>
+      <div class="map-frame-wrap"><iframe id="map-frame" title="Peta lokasi laporan toko" loading="lazy" referrerpolicy="no-referrer" src="about:blank" allowfullscreen></iframe><div id="map-placeholder" class="map-placeholder">Peta akan muncul setelah GPS laporan berhasil ditemukan.</div></div>
+      <a id="map-open-external" class="map-external-link" href="#" target="_blank" rel="noopener noreferrer" hidden>↗ Buka lokasi di Google Maps</a>
+      <div id="map-report-meta" class="map-report-meta"></div>
+    </section>
+    <p class="map-note">Peta menggunakan OpenStreetMap dan memerlukan koneksi internet. Jika GPS tidak aktif saat laporan dibuat, titik lokasi tidak dapat ditampilkan. Koordinat yang digunakan adalah koordinat yang tersimpan bersama laporan pada tanggal tersebut.</p>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Foto laporan" hidden>
     <div class="gallery-lightbox-panel">
       <div class="gallery-lightbox-head"><strong id="gallery-lightbox-title">Foto Laporan</strong><button type="button" onclick="tutupGaleriFoto()" aria-label="Tutup galeri">✕</button></div>
@@ -1316,6 +1353,11 @@ function installAplikasi() {
 window.addEventListener("DOMContentLoaded", async () => {
   updateCloudStatusUI();
 
+  const mapDate = document.getElementById("map-date");
+  if (mapDate) mapDate.value = tanggalLokalISO();
+  const mapStore = document.getElementById("map-store");
+  if (mapStore) listTokoData.forEach(t => { const option=document.createElement("option"); option.value=t.kode; option.textContent=t.kode+" / "+t.nama; mapStore.appendChild(option); });
+
   const assistantDate = document.getElementById("assistant-date");
   if (assistantDate) assistantDate.value = tanggalLokalISO();
 
@@ -1423,6 +1465,7 @@ function gantiTab(tabName, el) {
   if (tabName === "compare") { /* pilih toko dan tanggal sebelum memuat */ }
   if (tabName === "assistant") { /* ringkasan dimuat saat tombol ditekan */ }
   if (tabName === "cloud") { updateCloudStatusUI(); periksaStatusCloud(false); }
+  if (tabName === "map") resetMapLocation("Pilih toko dan tanggal untuk melihat GPS laporan.");
 }
 
 function validasiPilihToko() {
@@ -1682,6 +1725,44 @@ function updateDashboardStats() {
 
 
 
+
+
+/* ===== Stage 10: GPS map from saved report coordinates (read-only) ===== */
+function setMapState(message,kind=""){const el=document.getElementById("map-state");if(el){el.textContent=message;el.className="monitor-state"+(kind?" "+kind:"");}}
+function resetMapLocation(message){
+ const frame=document.getElementById("map-frame"),placeholder=document.getElementById("map-placeholder"),external=document.getElementById("map-open-external");
+ if(frame)frame.src="about:blank";if(placeholder){placeholder.hidden=false;placeholder.textContent=message;}
+ if(external){external.hidden=true;external.removeAttribute("href");}
+ document.getElementById("map-coordinates").textContent="Koordinat GPS belum tersedia.";
+ document.getElementById("map-report-meta").textContent="";
+}
+async function muatPetaLokasi(){
+ const date=document.getElementById("map-date").value,code=document.getElementById("map-store").value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!code){setMapState("Pilih tanggal dan toko terlebih dahulu.","error");return;}
+ const btn=document.getElementById("map-load");btn.disabled=true;btn.textContent="Mencari GPS...";
+ setMapState("Mengambil koordinat dari laporan Supabase...");
+ resetMapLocation("Sedang mencari koordinat GPS laporan...");
+ try{
+  const rows=await supabaseFetch("/rest/v1/daily_activity_reports?select=report_date,kode_toko,nama_toko,jumlah_foto,gps,updated_at&report_date=eq."+encodeURIComponent(date)+"&kode_toko=eq."+encodeURIComponent(code)+"&limit=1");
+  const row=(rows||[])[0];
+  if(!row){setMapState("Belum ada laporan toko ini pada tanggal yang dipilih.","warning");resetMapLocation("Belum ada laporan tersimpan untuk tanggal ini.");return;}
+  const store=listTokoData.find(t=>t.kode===code);
+  document.getElementById("map-store-title").textContent=(row.kode_toko||code)+" / "+(row.nama_toko||(store?store.nama:"Toko"));
+  document.getElementById("map-report-meta").textContent="Tanggal: "+new Date(date+"T00:00:00").toLocaleDateString("id-ID")+" • Foto: "+(parseInt(row.jumlah_foto,10)||0)+" • GPS tersimpan pada laporan.";
+  const match=String(row.gps||"").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(!match){setMapState("Laporan ditemukan, tetapi tidak memiliki koordinat GPS yang valid.","warning");resetMapLocation("GPS tidak aktif atau koordinat tidak valid pada saat laporan dibuat.");document.getElementById("map-store-title").textContent=(row.kode_toko||code)+" / "+(row.nama_toko||(store?store.nama:"Toko"));document.getElementById("map-report-meta").textContent="Tanggal: "+new Date(date+"T00:00:00").toLocaleDateString("id-ID")+" • Foto: "+(parseInt(row.jumlah_foto,10)||0)+" • GPS: "+(row.gps||"Tidak tersedia");return;}
+  const lat=Number(match[1]),lon=Number(match[2]);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){setMapState("Koordinat di luar rentang GPS yang valid.","error");resetMapLocation("Koordinat GPS tidak valid.");return;}
+  const delta=.008,bbox=[lon-delta,lat-delta,lon+delta,lat+delta].join(",");
+  const frame=document.getElementById("map-frame");
+  frame.src="https://www.openstreetmap.org/export/embed.html?bbox="+encodeURIComponent(bbox)+"&layer=mapnik&marker="+encodeURIComponent(lat+","+lon);
+  document.getElementById("map-placeholder").hidden=true;
+  document.getElementById("map-coordinates").textContent=lat.toFixed(5)+", "+lon.toFixed(5);
+  const external=document.getElementById("map-open-external");external.href="https://www.google.com/maps?q="+encodeURIComponent(lat+","+lon);external.hidden=false;
+  setMapState("✓ Titik GPS laporan berhasil ditemukan dan ditampilkan.","success");
+ }catch(err){console.error("Peta lokasi:",err);setMapState("Gagal mengambil data lokasi: "+err.message,"error");resetMapLocation("Peta tidak dapat dimuat. Periksa koneksi dan coba lagi.");}
+ finally{btn.disabled=false;btn.textContent="📍 Tampilkan Lokasi";}
+}
 
 /* ===== Stage 8: cloud health and sync status ===== */
 let cloudLastSyncAt=localStorage.getItem("cloud_last_sync_at")||"";

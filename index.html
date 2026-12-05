@@ -1044,13 +1044,14 @@ body.daily-intro-active > .box { visibility:hidden; }
   border-radius:12px !important;
   animation:pvTarget 1.35s ease-in-out infinite !important;
 }
+/* Jari berada di sisi kiri dan menunjuk ke kanan, tepat ke angka urutan. */
 .panduan-aktif::after {
-  content:"👆"; position:absolute; z-index:8; right:8px; top:-19px;
+  content:"👉"; position:absolute; z-index:8; left:-31px; right:auto; top:50%;
   font-size:23px; line-height:1; pointer-events:none;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
-  animation:pvPoint .75s ease-in-out infinite alternate;
+  animation:pvPointRight .65s ease-in-out infinite alternate;
 }
-@keyframes pvPoint { from{transform:translateY(-3px)} to{transform:translateY(5px)} }
+@keyframes pvPointRight { from{transform:translate(0,-50%)} to{transform:translate(6px,-50%)} }
 @keyframes pvTarget {
   0%,100%{box-shadow:0 0 0 3px rgba(255,176,32,.10)}
   50%{box-shadow:0 0 0 7px rgba(255,176,32,.22)}
@@ -1158,7 +1159,7 @@ body.daily-intro-active > .box { visibility:hidden; }
       <div class="pv-copy"><span class="pv-step" id="pv-step">PANDUAN LANGKAH 1</span><span id="pv-text">Tarik data cloud terlebih dahulu, lalu pilih toko yang akan mengirim laporan.</span></div>
     </div>
     <div id="step-1-container">
-      <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
+      <label id="label-step-1" for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
       <select id="toko" onchange="validasiPilihToko()" disabled>
         <option value="">-- Harap Tarik Data Terlebih Dahulu --</option>
         <option value="C624|RWBT">1. C624 / RWBT</option>
@@ -1185,7 +1186,7 @@ body.daily-intro-active > .box { visibility:hidden; }
     </div>
 
     <div id="step-2-container" style="margin-top: 8px;">
-      <label>2️⃣ Pilih Foto (GPS Watermark Otomatis, Maks 6)</label>
+      <label id="label-step-2">2️⃣ Pilih Foto (GPS Watermark Otomatis, Maks 6)</label>
       <div class="upload-buttons-group">
         <div class="file-upload-wrapper">
           <div class="btn-custom-option btn-camera" style="opacity: 0.6;" id="lbl-kamera">📷 Buka Kamera</div>
@@ -1204,7 +1205,7 @@ body.daily-intro-active > .box { visibility:hidden; }
     <div id="status"></div>
 
     <div id="step-3-container">
-      <button class="btn btn-primary" onclick="kirimFotoDanBagikanWhatsApp()" id="btn-upload" style="width:100%; margin-top:10px;" disabled>⚡ 3️⃣ UPLOAD KILAT & KIRIM KE WHATSAPP</button>
+      <button class="btn btn-primary" onclick="kirimFotoDanBagikanWhatsApp()" id="btn-upload" style="width:100%; margin-top:10px;" disabled>3️⃣ UPLOAD KILAT & KIRIM KE WHATSAPP</button>
       
       <!-- Tombol Kirim/Bagikan Rekap 20 Toko di Bawah Tombol Upload Kilat -->
       <button class="btn-share-global" onclick="shareMasterGridDirectly()" id="btn-global-share" disabled>📤 Kirim / Bagikan Rekap 20 Toko ke WhatsApp</button>
@@ -2693,7 +2694,7 @@ function aturPanduanVisual(tahap, gulir=false) {
   const teks = document.getElementById("pv-text");
   const nomor = document.getElementById("pv-step");
   const ikon = document.querySelector("#panduan-visual .pv-icon");
-  const targetIds = ["","toko","step-2-container","btn-upload",""];
+  const targetIds = ["","label-step-1","label-step-2","btn-upload",""];
   const copy = [
     "Tarik data cloud terlebih dahulu, lalu pilih toko yang akan mengirim laporan.",
     "Langkah 1 dari 4 — Pilih toko yang sesuai pada daftar ini.",

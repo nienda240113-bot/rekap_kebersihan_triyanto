@@ -1066,13 +1066,20 @@ body.daily-intro-active > .box { visibility:hidden; }
       const utterance=new SpeechSynthesisUtterance(message);
       utterance.lang="id-ID";utterance.rate=.94;utterance.pitch=1.08;utterance.volume=1;
       const voice=chooseIndonesianVoice();if(voice)utterance.voice=voice;
-      utterance.onend = function() {
-      panduanSuara("Silakan pilih toko Anda.");
-    };
-    utterance.onerror = function() {
-      panduanSuara("Silakan pilih toko Anda.");
-    };
-    window.speechSynthesis.speak(utterance);
+      let panduanAwalDijadwalkan = false;
+      function lanjutKePanduanPertama() {
+        if (panduanAwalDijadwalkan) return;
+        panduanAwalDijadwalkan = true;
+        // Beri jeda 1 detik setelah sambutan benar-benar selesai agar
+        // browser/perangkat sempat menutup sesi suara sebelumnya.
+        window.setTimeout(function() {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          panduanSuara("Silakan pilih toko Anda.");
+        }, 1000);
+      }
+      utterance.onend = lanjutKePanduanPertama;
+      utterance.onerror = lanjutKePanduanPertama;
+      window.speechSynthesis.speak(utterance);
     } else {
       panduanSuara("Silakan pilih toko Anda.");
     }

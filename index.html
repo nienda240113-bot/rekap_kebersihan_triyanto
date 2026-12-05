@@ -1647,8 +1647,9 @@ function panduanSuara(pesan) {
     try {
       const suara = new SpeechSynthesisUtterance(pesan);
       suara.lang = "id-ID";
-      suara.rate = 0.94;
-      suara.pitch = 1.08;
+      // Karakter suara lebih muda, ceria, dan santai (gaya Gen Z).
+      suara.rate = 1.04;
+      suara.pitch = 1.22;
       suara.volume = 1;
       const daftarSuara = window.speechSynthesis.getVoices();
       const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /female|wanita|gadis|google/i.test(v.name))

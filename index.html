@@ -1026,6 +1026,40 @@ body.daily-intro-active > .box { visibility:hidden; }
 @keyframes introLoad{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){#daily-intro-screen::before,#daily-intro-screen::after,.intro-content,.intro-emblem,.intro-progress::after{animation:none!important}}
 
+
+/* ===== Panduan visual bergerak: sorot langkah aktif ===== */
+#panduan-visual {
+  display:flex; align-items:center; gap:12px; margin:0 0 14px;
+  padding:13px 15px; border:1px solid #b9d2fb; border-radius:15px;
+  background:linear-gradient(110deg,#edf5ff,#f5f9ff); color:#174d91;
+  box-shadow:0 6px 18px rgba(23,105,224,.09);
+}
+#panduan-visual .pv-icon { font-size:25px; flex:0 0 auto; animation:pvFloat 1.1s ease-in-out infinite; }
+#panduan-visual .pv-copy { font-size:12px; line-height:1.5; font-weight:700; }
+#panduan-visual .pv-step { display:block; color:#6d7f98; font-size:10px; font-weight:800; letter-spacing:.06em; margin-bottom:2px; }
+@keyframes pvFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.panduan-aktif {
+  position:relative !important; z-index:2 !important;
+  outline:3px solid #ffb020 !important; outline-offset:4px !important;
+  border-radius:12px !important;
+  animation:pvTarget 1.35s ease-in-out infinite !important;
+}
+/* Jari berada di sisi kiri dan menunjuk ke kanan, tepat ke angka urutan. */
+.panduan-aktif::after {
+  content:"👉"; position:absolute; z-index:8; left:-31px; right:auto; top:50%;
+  font-size:23px; line-height:1; pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
+  animation:pvPointRight .65s ease-in-out infinite alternate;
+}
+@keyframes pvPointRight { from{transform:translate(0,-50%)} to{transform:translate(6px,-50%)} }
+@keyframes pvTarget {
+  0%,100%{box-shadow:0 0 0 3px rgba(255,176,32,.10)}
+  50%{box-shadow:0 0 0 7px rgba(255,176,32,.22)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #panduan-visual .pv-icon,.panduan-aktif,.panduan-aktif::after { animation:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1043,27 +1077,7 @@ body.daily-intro-active > .box { visibility:hidden; }
   </div>
 </section>
 <script>
-// Pilih suara Indonesia pria dari daftar suara yang benar-benar tersedia di Windows/browser.
-function ambilSuaraIndonesiaPria(){
-  return new Promise(resolve=>{
-    if(!("speechSynthesis" in window)){resolve(null);return;}
-    const synth=window.speechSynthesis;
-    function pilih(){
-      const voices=synth.getVoices();
-      const indonesia=voices.filter(v=>/^id(-|_)/i.test(v.lang));
-      const pria=indonesia.find(v=>/male|pria|laki|ardi|andri|david|guy/i.test(v.name));
-      return pria||indonesia[0]||null;
-    }
-    let voice=pilih();
-    if(voice){resolve(voice);return;}
-    let selesai=false;
-    const finish=()=>{if(selesai)return;selesai=true;synth.removeEventListener("voiceschanged",changed);resolve(pilih());};
-    const changed=()=>finish();
-    synth.addEventListener("voiceschanged",changed);
-    window.setTimeout(finish,1200);
-  });
-}
-
+// Suara panduan mengikuti suara bahasa Indonesia bawaan browser/perangkat.
 (function(){
   const screen=document.getElementById("daily-intro-screen");
   const start=document.getElementById("daily-intro-start");
@@ -1089,15 +1103,13 @@ function ambilSuaraIndonesiaPria(){
         // browser/perangkat sempat menutup sesi suara sebelumnya.
         window.setTimeout(function() {
           try { window.speechSynthesis.resume(); } catch (e) {}
-          panduanSuara("Silakan pilih toko Anda.");
+          panduanVisualDenganSuara(1, "Silakan pilih toko Anda.", true);
         }, 1000);
       }
       utterance.onend = lanjutKePanduanPertama;
       utterance.onerror = lanjutKePanduanPertama;
-      ambilSuaraIndonesiaPria().then(voice=>{
-        if(voice)utterance.voice=voice;
-        window.speechSynthesis.speak(utterance);
-      });
+      // Biarkan browser memilih suara bawaan perangkat untuk bahasa Indonesia.
+      window.speechSynthesis.speak(utterance);
     } else {
       panduanSuara("Silakan pilih toko Anda.");
     }
@@ -1141,8 +1153,13 @@ function ambilSuaraIndonesiaPria(){
     <button class="tab-btn" onclick="gantiTab('cloud', this)">☁️ Status Cloud</button>
     <button class="tab-btn" onclick="gantiTab('map', this)">📍 Peta Lokasi</button>
   </div>
-  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
-      <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
+  <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">
+    <div id="panduan-visual" role="status" aria-live="polite">
+      <span class="pv-icon" aria-hidden="true">👆</span>
+      <div class="pv-copy"><span class="pv-step" id="pv-step">PANDUAN LANGKAH 1</span><span id="pv-text">Tarik data cloud terlebih dahulu, lalu pilih toko yang akan mengirim laporan.</span></div>
+    </div>
+    <div id="step-1-container">
+      <label id="label-step-1" for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
       <select id="toko" onchange="validasiPilihToko()" disabled>
         <option value="">-- Harap Tarik Data Terlebih Dahulu --</option>
         <option value="C624|RWBT">1. C624 / RWBT</option>
@@ -1169,7 +1186,7 @@ function ambilSuaraIndonesiaPria(){
     </div>
 
     <div id="step-2-container" style="margin-top: 8px;">
-      <label>2️⃣ Pilih Foto (GPS Watermark Otomatis, Maks 6)</label>
+      <label id="label-step-2">2️⃣ Pilih Foto (GPS Watermark Otomatis, Maks 6)</label>
       <div class="upload-buttons-group">
         <div class="file-upload-wrapper">
           <div class="btn-custom-option btn-camera" style="opacity: 0.6;" id="lbl-kamera">📷 Buka Kamera</div>
@@ -1188,7 +1205,7 @@ function ambilSuaraIndonesiaPria(){
     <div id="status"></div>
 
     <div id="step-3-container">
-      <button class="btn btn-primary" onclick="kirimFotoDanBagikanWhatsApp()" id="btn-upload" style="width:100%; margin-top:10px;" disabled>⚡ 3️⃣ UPLOAD KILAT & KIRIM KE WHATSAPP</button>
+      <button class="btn btn-primary" onclick="kirimFotoDanBagikanWhatsApp()" id="btn-upload" style="width:100%; margin-top:10px;" disabled>3️⃣ UPLOAD KILAT & KIRIM KE WHATSAPP</button>
       
       <!-- Tombol Kirim/Bagikan Rekap 20 Toko di Bawah Tombol Upload Kilat -->
       <button class="btn-share-global" onclick="shareMasterGridDirectly()" id="btn-global-share" disabled>📤 Kirim / Bagikan Rekap 20 Toko ke WhatsApp</button>
@@ -1482,6 +1499,7 @@ function terapkanLaporanKePerangkat(rows) {
   });
   isDataLoaded = true;
   bukaKunciAplikasi();
+  aturPanduanVisual(1, false);
   renderGridVisual();
   updateDashboardStats();
 }
@@ -1659,22 +1677,39 @@ function gantiTab(tabName, el) {
 }
 
 let antreanPanduanSuara = Promise.resolve();
+/* Tampilkan sorotan bergerak dahulu, lalu ucapkan instruksi setelah jeda singkat.
+   Menggunakan API Web Speech standar agar tetap kompatibel dengan Safari iPhone/iPad
+   dan Chrome Android selama suara perangkat mendukungnya. */
+function panduanVisualDenganSuara(tahap, pesan, gulir=true) {
+  aturPanduanVisual(tahap, gulir);
+  return new Promise(resolve => {
+    window.setTimeout(() => {
+      panduanSuara(pesan).then(resolve);
+    }, 1000);
+  });
+}
 function panduanSuara(pesan) {
   if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return Promise.resolve();
   antreanPanduanSuara = antreanPanduanSuara.then(() => new Promise(resolve => {
     try {
       const suara = new SpeechSynthesisUtterance(pesan);
       suara.lang = "id-ID";
-      // Karakter pria muda bergaya pembawa berita: artikulasi jelas, stabil, dan nyaman didengar.
+      // Gunakan suara bawaan browser/perangkat; tidak memaksa jenis suara tertentu.
       suara.rate = 1.0;
-      suara.pitch = 0.98;
+      suara.pitch = 1.0;
       suara.volume = 1;
-      ambilSuaraIndonesiaPria().then(suaraIndonesia=>{
-        if (suaraIndonesia) suara.voice = suaraIndonesia;
-        suara.onend = resolve;
-        suara.onerror = resolve;
-        window.speechSynthesis.speak(suara);
-      });
+      let selesai = false;
+      const akhiri = () => {
+        if (selesai) return;
+        selesai = true;
+        window.clearTimeout(pengaman);
+        resolve();
+      };
+      const pengaman = window.setTimeout(akhiri, 15000);
+      suara.onend = akhiri;
+      suara.onerror = akhiri;
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      window.speechSynthesis.speak(suara);
     } catch (error) { console.warn("Panduan suara tidak tersedia:", error); resolve(); }
   }));
   return antreanPanduanSuara;
@@ -1693,7 +1728,7 @@ function validasiPilihToko() {
     inputKamera.disabled = false;
     inputGaleri.disabled = false;
     localStorage.setItem("last_selected_toko", val);
-    panduanSuara("Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.");
+    panduanVisualDenganSuara(2, "Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.", true);
   }
 }
 
@@ -1726,7 +1761,7 @@ function tambahFotoAkumulasi(inputElement) {
 
   inputElement.value = "";
   renderPreviewFiles();
-  panduanSuara("Setelah itu silakan upload foto yang sudah dipilih.");
+  panduanVisualDenganSuara(3, "Setelah itu silakan upload foto yang sudah dipilih.", true);
 }
 
 function hapusFotoItem(index) {
@@ -1746,10 +1781,12 @@ function renderPreviewFiles() {
   if (globalSelectedFiles.length === 0) {
     btnUpload.disabled = true;
     fileInfo.textContent = "";
+    if (document.getElementById("toko")?.value) aturPanduanVisual(2, false);
     return;
   }
 
   btnUpload.disabled = false;
+  aturPanduanVisual(3, false);
   fileInfo.textContent = `✅ ${globalSelectedFiles.length} Foto terpilih.`;
   tampilStatus("✅ Foto ditambahkan.", "success");
   setTimeout(() => { document.getElementById("status").style.display = "none"; }, 1500);
@@ -2614,7 +2651,7 @@ async function kirimFotoDanBagikanWhatsApp() {
   globalSelectedFiles = [];
 
   tampilStatus(`✅ Sukses! Membuka Teks & Grid WhatsApp...`, "success");
-  panduanSuara("Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.");
+  await panduanVisualDenganSuara(4, "Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.", true);
 
   await shareMasterGridDirectly();
 }
@@ -2647,6 +2684,33 @@ function tampilStatus(pesan, jenis) {
   status.className = `status-${jenis}`;
   status.style.display = "block";
   status.innerHTML = pesan;
+}
+
+
+/* Panduan visual bertahap dengan penunjuk bergerak; tidak mengubah proses upload/cloud. */
+let tahapPanduanVisual = 0;
+function aturPanduanVisual(tahap, gulir=false) {
+  tahapPanduanVisual = tahap;
+  const teks = document.getElementById("pv-text");
+  const nomor = document.getElementById("pv-step");
+  const ikon = document.querySelector("#panduan-visual .pv-icon");
+  const targetIds = ["","label-step-1","label-step-2","btn-upload",""];
+  const copy = [
+    "Tarik data cloud terlebih dahulu, lalu pilih toko yang akan mengirim laporan.",
+    "Langkah 1 dari 4 — Pilih toko yang sesuai pada daftar ini.",
+    "Langkah 2 dari 4 — Pilih Buka Kamera atau Pilih Galeri untuk mengambil foto.",
+    "Langkah 3 dari 4 — Periksa foto pilihan Anda, lalu tekan tombol Upload Kilat.",
+    "Langkah 4 dari 4 — Ikuti menu berbagi yang muncul, pilih WhatsApp, lalu kirim grid dan laporan."
+  ];
+  if(teks) teks.textContent=copy[tahap]||copy[0];
+  if(nomor) nomor.textContent=tahap===0?"MULAI DI SINI":("PANDUAN LANGKAH "+tahap);
+  if(ikon) ikon.textContent=tahap===4?"📤":"👆";
+  document.querySelectorAll(".panduan-aktif").forEach(el=>el.classList.remove("panduan-aktif"));
+  const target=document.getElementById(targetIds[tahap]||"");
+  if(target && tahap>0) {
+    target.classList.add("panduan-aktif");
+    if(gulir) target.scrollIntoView({behavior:"smooth",block:"center"});
+  }
 }
 
 /* Theme switch: saved locally on each device; does not touch Supabase. */

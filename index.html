@@ -1122,7 +1122,7 @@ function ambilSuaraIndonesiaPria(){
         // browser/perangkat sempat menutup sesi suara sebelumnya.
         window.setTimeout(function() {
           try { window.speechSynthesis.resume(); } catch (e) {}
-          panduanSuara("Silakan pilih toko Anda.");
+          panduanVisualDenganSuara(1, "Silakan pilih toko Anda.", true);
         }, 1000);
       }
       utterance.onend = lanjutKePanduanPertama;
@@ -1698,6 +1698,17 @@ function gantiTab(tabName, el) {
 }
 
 let antreanPanduanSuara = Promise.resolve();
+/* Tampilkan sorotan bergerak dahulu, lalu ucapkan instruksi setelah jeda singkat.
+   Menggunakan API Web Speech standar agar tetap kompatibel dengan Safari iPhone/iPad
+   dan Chrome Android selama suara perangkat mendukungnya. */
+function panduanVisualDenganSuara(tahap, pesan, gulir=true) {
+  aturPanduanVisual(tahap, gulir);
+  return new Promise(resolve => {
+    window.setTimeout(() => {
+      panduanSuara(pesan).then(resolve);
+    }, 1000);
+  });
+}
 function panduanSuara(pesan) {
   if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return Promise.resolve();
   antreanPanduanSuara = antreanPanduanSuara.then(() => new Promise(resolve => {
@@ -1732,8 +1743,7 @@ function validasiPilihToko() {
     inputKamera.disabled = false;
     inputGaleri.disabled = false;
     localStorage.setItem("last_selected_toko", val);
-    aturPanduanVisual(2, true);
-    panduanSuara("Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.");
+    panduanVisualDenganSuara(2, "Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.", true);
   }
 }
 
@@ -1766,8 +1776,7 @@ function tambahFotoAkumulasi(inputElement) {
 
   inputElement.value = "";
   renderPreviewFiles();
-  aturPanduanVisual(3, true);
-  panduanSuara("Setelah itu silakan upload foto yang sudah dipilih.");
+  panduanVisualDenganSuara(3, "Setelah itu silakan upload foto yang sudah dipilih.", true);
 }
 
 function hapusFotoItem(index) {
@@ -2656,9 +2665,8 @@ async function kirimFotoDanBagikanWhatsApp() {
   document.getElementById("btn-upload").disabled = true;
   globalSelectedFiles = [];
 
-  aturPanduanVisual(4, true);
   tampilStatus(`✅ Sukses! Membuka Teks & Grid WhatsApp...`, "success");
-  panduanSuara("Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.");
+  await panduanVisualDenganSuara(4, "Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.", true);
 
   await shareMasterGridDirectly();
 }

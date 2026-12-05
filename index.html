@@ -1053,7 +1053,8 @@ body.daily-intro-active > .box { visibility:hidden; }
   screen.hidden=false;
   function chooseIndonesianVoice(){
     const voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];
-    return voices.find(v=>/^id(-|_)/i.test(v.lang)&&/female|wanita|gadis|google/i.test(v.name))
+    // Utamakan suara pria; jika perangkat tidak menyediakannya, gunakan suara Indonesia yang tersedia.
+    return voices.find(v=>/^id(-|_)/i.test(v.lang)&&/male|pria|laki|andri|david/i.test(v.name))
       ||voices.find(v=>/^id(-|_)/i.test(v.lang))||null;
   }
   start.addEventListener("click",function(){
@@ -1064,7 +1065,7 @@ body.daily-intro-active > .box { visibility:hidden; }
     if("speechSynthesis" in window){
       window.speechSynthesis.cancel();
       const utterance=new SpeechSynthesisUtterance(message);
-      utterance.lang="id-ID";utterance.rate=.94;utterance.pitch=1.08;utterance.volume=1;
+      utterance.lang="id-ID";utterance.rate=1.0;utterance.pitch=.98;utterance.volume=1;
       const voice=chooseIndonesianVoice();if(voice)utterance.voice=voice;
       let panduanAwalDijadwalkan = false;
       function lanjutKePanduanPertama() {
@@ -1647,12 +1648,12 @@ function panduanSuara(pesan) {
     try {
       const suara = new SpeechSynthesisUtterance(pesan);
       suara.lang = "id-ID";
-      // Karakter suara lebih muda, ceria, dan santai (gaya Gen Z).
-      suara.rate = 1.04;
-      suara.pitch = 1.22;
+      // Karakter pria muda bergaya pembawa berita: artikulasi jelas, stabil, dan nyaman didengar.
+      suara.rate = 1.0;
+      suara.pitch = 0.98;
       suara.volume = 1;
       const daftarSuara = window.speechSynthesis.getVoices();
-      const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /female|wanita|gadis|google/i.test(v.name))
+      const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /male|pria|laki|andri|david/i.test(v.name))
         || daftarSuara.find(v => /^id(-|_)/i.test(v.lang));
       if (suaraIndonesia) suara.voice = suaraIndonesia;
       suara.onend = resolve;

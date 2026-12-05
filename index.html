@@ -1066,7 +1066,22 @@ body.daily-intro-active > .box { visibility:hidden; }
       const utterance=new SpeechSynthesisUtterance(message);
       utterance.lang="id-ID";utterance.rate=.94;utterance.pitch=1.08;utterance.volume=1;
       const voice=chooseIndonesianVoice();if(voice)utterance.voice=voice;
+      let panduanAwalDijadwalkan = false;
+      function lanjutKePanduanPertama() {
+        if (panduanAwalDijadwalkan) return;
+        panduanAwalDijadwalkan = true;
+        // Beri jeda 1 detik setelah sambutan benar-benar selesai agar
+        // browser/perangkat sempat menutup sesi suara sebelumnya.
+        window.setTimeout(function() {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          panduanSuara("Silakan pilih toko Anda.");
+        }, 1000);
+      }
+      utterance.onend = lanjutKePanduanPertama;
+      utterance.onerror = lanjutKePanduanPertama;
       window.speechSynthesis.speak(utterance);
+    } else {
+      panduanSuara("Silakan pilih toko Anda.");
     }
     window.setTimeout(()=>screen.remove(),750);
   },{once:true});
@@ -1625,6 +1640,28 @@ function gantiTab(tabName, el) {
   if (tabName === "map") resetMapLocation("Pilih toko dan tanggal untuk melihat GPS laporan.");
 }
 
+let antreanPanduanSuara = Promise.resolve();
+function panduanSuara(pesan) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return Promise.resolve();
+  antreanPanduanSuara = antreanPanduanSuara.then(() => new Promise(resolve => {
+    try {
+      const suara = new SpeechSynthesisUtterance(pesan);
+      suara.lang = "id-ID";
+      suara.rate = 0.94;
+      suara.pitch = 1.08;
+      suara.volume = 1;
+      const daftarSuara = window.speechSynthesis.getVoices();
+      const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /female|wanita|gadis|google/i.test(v.name))
+        || daftarSuara.find(v => /^id(-|_)/i.test(v.lang));
+      if (suaraIndonesia) suara.voice = suaraIndonesia;
+      suara.onend = resolve;
+      suara.onerror = resolve;
+      window.speechSynthesis.speak(suara);
+    } catch (error) { console.warn("Panduan suara tidak tersedia:", error); resolve(); }
+  }));
+  return antreanPanduanSuara;
+}
+
 function validasiPilihToko() {
   if (!isDataLoaded) return;
   const val = document.getElementById("toko").value;
@@ -1638,6 +1675,7 @@ function validasiPilihToko() {
     inputKamera.disabled = false;
     inputGaleri.disabled = false;
     localStorage.setItem("last_selected_toko", val);
+    panduanSuara("Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.");
   }
 }
 
@@ -1670,6 +1708,7 @@ function tambahFotoAkumulasi(inputElement) {
 
   inputElement.value = "";
   renderPreviewFiles();
+  panduanSuara("Setelah itu silakan upload foto yang sudah dipilih.");
 }
 
 function hapusFotoItem(index) {
@@ -2442,6 +2481,7 @@ async function kirimFotoDanBagikanWhatsApp() {
 
   const [kodeToko, namaToko] = tokoVal.split("|");
   tombol.disabled = true;
+  panduanSuara("Foto sedang diunggah dan laporan sedang disiapkan. Mohon tunggu.");
   tampilStatus(`⚡ Menyimpan ke Cloud Pusat & Merakit Laporan...`, "info");
 
   let base64Collection = [];
@@ -2556,6 +2596,7 @@ async function kirimFotoDanBagikanWhatsApp() {
   globalSelectedFiles = [];
 
   tampilStatus(`✅ Sukses! Membuka Teks & Grid WhatsApp...`, "success");
+  panduanSuara("Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.");
 
   await shareMasterGridDirectly();
 }

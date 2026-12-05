@@ -1043,6 +1043,27 @@ body.daily-intro-active > .box { visibility:hidden; }
   </div>
 </section>
 <script>
+// Pilih suara Indonesia pria dari daftar suara yang benar-benar tersedia di Windows/browser.
+function ambilSuaraIndonesiaPria(){
+  return new Promise(resolve=>{
+    if(!("speechSynthesis" in window)){resolve(null);return;}
+    const synth=window.speechSynthesis;
+    function pilih(){
+      const voices=synth.getVoices();
+      const indonesia=voices.filter(v=>/^id(-|_)/i.test(v.lang));
+      const pria=indonesia.find(v=>/male|pria|laki|ardi|andri|david|guy/i.test(v.name));
+      return pria||indonesia[0]||null;
+    }
+    let voice=pilih();
+    if(voice){resolve(voice);return;}
+    let selesai=false;
+    const finish=()=>{if(selesai)return;selesai=true;synth.removeEventListener("voiceschanged",changed);resolve(pilih());};
+    const changed=()=>finish();
+    synth.addEventListener("voiceschanged",changed);
+    window.setTimeout(finish,1200);
+  });
+}
+
 (function(){
   const screen=document.getElementById("daily-intro-screen");
   const start=document.getElementById("daily-intro-start");
@@ -1051,12 +1072,6 @@ body.daily-intro-active > .box { visibility:hidden; }
   try{seen=sessionStorage.getItem("dailyActivityIntroSeen")==="1"}catch(e){}
   if(seen){screen.remove();document.body.classList.remove("daily-intro-active");return}
   screen.hidden=false;
-  function chooseIndonesianVoice(){
-    const voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];
-    // Utamakan suara pria; jika perangkat tidak menyediakannya, gunakan suara Indonesia yang tersedia.
-    return voices.find(v=>/^id(-|_)/i.test(v.lang)&&/male|pria|laki|andri|david/i.test(v.name))
-      ||voices.find(v=>/^id(-|_)/i.test(v.lang))||null;
-  }
   start.addEventListener("click",function(){
     try{sessionStorage.setItem("dailyActivityIntroSeen","1")}catch(e){}
     document.body.classList.remove("daily-intro-active");
@@ -1066,7 +1081,6 @@ body.daily-intro-active > .box { visibility:hidden; }
       window.speechSynthesis.cancel();
       const utterance=new SpeechSynthesisUtterance(message);
       utterance.lang="id-ID";utterance.rate=1.0;utterance.pitch=.98;utterance.volume=1;
-      const voice=chooseIndonesianVoice();if(voice)utterance.voice=voice;
       let panduanAwalDijadwalkan = false;
       function lanjutKePanduanPertama() {
         if (panduanAwalDijadwalkan) return;
@@ -1080,7 +1094,10 @@ body.daily-intro-active > .box { visibility:hidden; }
       }
       utterance.onend = lanjutKePanduanPertama;
       utterance.onerror = lanjutKePanduanPertama;
-      window.speechSynthesis.speak(utterance);
+      ambilSuaraIndonesiaPria().then(voice=>{
+        if(voice)utterance.voice=voice;
+        window.speechSynthesis.speak(utterance);
+      });
     } else {
       panduanSuara("Silakan pilih toko Anda.");
     }
@@ -1652,13 +1669,12 @@ function panduanSuara(pesan) {
       suara.rate = 1.0;
       suara.pitch = 0.98;
       suara.volume = 1;
-      const daftarSuara = window.speechSynthesis.getVoices();
-      const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /male|pria|laki|andri|david/i.test(v.name))
-        || daftarSuara.find(v => /^id(-|_)/i.test(v.lang));
-      if (suaraIndonesia) suara.voice = suaraIndonesia;
-      suara.onend = resolve;
-      suara.onerror = resolve;
-      window.speechSynthesis.speak(suara);
+      ambilSuaraIndonesiaPria().then(suaraIndonesia=>{
+        if (suaraIndonesia) suara.voice = suaraIndonesia;
+        suara.onend = resolve;
+        suara.onerror = resolve;
+        window.speechSynthesis.speak(suara);
+      });
     } catch (error) { console.warn("Panduan suara tidak tersedia:", error); resolve(); }
   }));
   return antreanPanduanSuara;

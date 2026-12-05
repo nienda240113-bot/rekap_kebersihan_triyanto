@@ -1076,27 +1076,7 @@ body.daily-intro-active > .box { visibility:hidden; }
   </div>
 </section>
 <script>
-// Pilih suara Indonesia pria dari daftar suara yang benar-benar tersedia di Windows/browser.
-function ambilSuaraIndonesiaPria(){
-  return new Promise(resolve=>{
-    if(!("speechSynthesis" in window)){resolve(null);return;}
-    const synth=window.speechSynthesis;
-    function pilih(){
-      const voices=synth.getVoices();
-      const indonesia=voices.filter(v=>/^id(-|_)/i.test(v.lang));
-      const pria=indonesia.find(v=>/male|pria|laki|ardi|andri|david|guy/i.test(v.name));
-      return pria||indonesia[0]||null;
-    }
-    let voice=pilih();
-    if(voice){resolve(voice);return;}
-    let selesai=false;
-    const finish=()=>{if(selesai)return;selesai=true;synth.removeEventListener("voiceschanged",changed);resolve(pilih());};
-    const changed=()=>finish();
-    synth.addEventListener("voiceschanged",changed);
-    window.setTimeout(finish,1200);
-  });
-}
-
+// Suara panduan mengikuti suara bahasa Indonesia bawaan browser/perangkat.
 (function(){
   const screen=document.getElementById("daily-intro-screen");
   const start=document.getElementById("daily-intro-start");
@@ -1127,10 +1107,8 @@ function ambilSuaraIndonesiaPria(){
       }
       utterance.onend = lanjutKePanduanPertama;
       utterance.onerror = lanjutKePanduanPertama;
-      ambilSuaraIndonesiaPria().then(voice=>{
-        if(voice)utterance.voice=voice;
-        window.speechSynthesis.speak(utterance);
-      });
+      // Biarkan browser memilih suara bawaan perangkat untuk bahasa Indonesia.
+      window.speechSynthesis.speak(utterance);
     } else {
       panduanSuara("Silakan pilih toko Anda.");
     }
@@ -1715,16 +1693,22 @@ function panduanSuara(pesan) {
     try {
       const suara = new SpeechSynthesisUtterance(pesan);
       suara.lang = "id-ID";
-      // Karakter pria muda bergaya pembawa berita: artikulasi jelas, stabil, dan nyaman didengar.
+      // Gunakan suara bawaan browser/perangkat; tidak memaksa jenis suara tertentu.
       suara.rate = 1.0;
-      suara.pitch = 0.98;
+      suara.pitch = 1.0;
       suara.volume = 1;
-      ambilSuaraIndonesiaPria().then(suaraIndonesia=>{
-        if (suaraIndonesia) suara.voice = suaraIndonesia;
-        suara.onend = resolve;
-        suara.onerror = resolve;
-        window.speechSynthesis.speak(suara);
-      });
+      let selesai = false;
+      const akhiri = () => {
+        if (selesai) return;
+        selesai = true;
+        window.clearTimeout(pengaman);
+        resolve();
+      };
+      const pengaman = window.setTimeout(akhiri, 15000);
+      suara.onend = akhiri;
+      suara.onerror = akhiri;
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      window.speechSynthesis.speak(suara);
     } catch (error) { console.warn("Panduan suara tidak tersedia:", error); resolve(); }
   }));
   return antreanPanduanSuara;

@@ -1001,9 +1001,78 @@ h3.title{
   h3.title{margin:9px auto 6px;padding:0 6px;font-size:12px;line-height:1.4}
 }
 
+
+/* ===== Opening intro: isolated visual/audio layer ===== */
+body.daily-intro-active > .box { visibility:hidden; }
+#daily-intro-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;color:#f7f4ec;background:radial-gradient(ellipse at 50% 35%,rgba(31,76,119,.55),transparent 52%),linear-gradient(145deg,#071426,#102b49 58%,#081626);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;opacity:1;transition:opacity .65s ease,visibility .65s ease}
+#daily-intro-screen::before,#daily-intro-screen::after{content:"";position:absolute;border:1px solid rgba(220,177,91,.22);border-radius:50%;width:min(78vw,620px);aspect-ratio:1;animation:introOrbit 18s linear infinite}
+#daily-intro-screen::after{width:min(96vw,760px);animation-duration:26s;animation-direction:reverse}
+#daily-intro-screen.intro-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.intro-content{position:relative;z-index:1;width:min(100%,520px);text-align:center;animation:introRise .9s cubic-bezier(.2,.8,.2,1) both}
+.intro-emblem{width:92px;height:92px;margin:0 auto 24px;border:1px solid rgba(231,190,112,.7);border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));box-shadow:0 0 0 8px rgba(224,180,99,.055),0 18px 60px rgba(0,0,0,.3);animation:introGlow 3s ease-in-out infinite}
+.intro-emblem svg{width:48px;height:48px}
+.intro-kicker{font-size:11px;letter-spacing:.28em;color:#e7bd72;font-weight:800;margin-bottom:13px}
+.intro-heading{font-size:clamp(25px,6vw,39px);line-height:1.15;letter-spacing:.025em;font-weight:900;margin:0 auto 12px;color:#fff}
+.intro-heading span{display:block;color:#e7bd72}
+.intro-subtitle{font-size:13px;line-height:1.7;color:#b8c8da;margin:0 auto 26px;max-width:390px}
+.intro-progress{width:150px;height:3px;border-radius:9px;background:rgba(255,255,255,.15);margin:0 auto 26px;overflow:hidden}
+.intro-progress::after{content:"";display:block;height:100%;width:45%;background:#e7bd72;border-radius:9px;animation:introLoad 2.6s ease-in-out infinite}
+.intro-start{width:min(100%,310px);min-height:54px;border:1px solid #f1d39a;border-radius:14px;background:linear-gradient(110deg,#f0cf8d,#c79547);color:#10233a;font-size:13px;font-weight:900;letter-spacing:.07em;cursor:pointer;box-shadow:0 10px 30px rgba(208,160,81,.25);transition:transform .2s,filter .2s}
+.intro-start:active{transform:scale(.98)}
+.intro-note{font-size:10px;color:#8ea4bb;margin-top:14px}
+@keyframes introRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes introGlow{0%,100%{box-shadow:0 0 0 8px rgba(224,180,99,.055),0 18px 60px rgba(0,0,0,.3)}50%{box-shadow:0 0 0 14px rgba(224,180,99,.025),0 18px 70px rgba(224,180,99,.15)}}
+@keyframes introOrbit{to{transform:rotate(360deg)}}
+@keyframes introLoad{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){#daily-intro-screen::before,#daily-intro-screen::after,.intro-content,.intro-emblem,.intro-progress::after{animation:none!important}}
+
 </style>
 </head>
 <body>
+
+<script>try{if(!sessionStorage.getItem("dailyActivityIntroSeen"))document.body.classList.add("daily-intro-active")}catch(e){document.body.classList.add("daily-intro-active")}</script>
+<section id="daily-intro-screen" aria-label="Pembukaan aplikasi Daily Activity Area" hidden>
+  <div class="intro-content">
+    <div class="intro-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M12 43.5 32 10l20 33.5H12Z" stroke="#E7BD72" stroke-width="3.2" stroke-linejoin="round"/><path d="M22 43.5 32 26l10 17.5M18 52h28" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="18" r="3" fill="#E7BD72"/></svg></div>
+    <div class="intro-kicker">AREA OPERASIONAL • 2026</div>
+    <h1 class="intro-heading">DAILY ACTIVITY <span>AREA TRIYANTO</span></h1>
+    <p class="intro-subtitle">Satu pusat dokumentasi, monitoring, dan koordinasi aktivitas toko. Data tersinkron, pekerjaan lebih terarah.</p>
+    <div class="intro-progress" aria-hidden="true"></div>
+    <button type="button" class="intro-start" id="daily-intro-start">▶ &nbsp; MULAI APLIKASI 🔊</button>
+    <div class="intro-note">Tekan tombol untuk mendengarkan sambutan dan membuka dashboard.</div>
+  </div>
+</section>
+<script>
+(function(){
+  const screen=document.getElementById("daily-intro-screen");
+  const start=document.getElementById("daily-intro-start");
+  if(!screen||!start)return;
+  let seen=false;
+  try{seen=sessionStorage.getItem("dailyActivityIntroSeen")==="1"}catch(e){}
+  if(seen){screen.remove();document.body.classList.remove("daily-intro-active");return}
+  screen.hidden=false;
+  function chooseIndonesianVoice(){
+    const voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];
+    return voices.find(v=>/^id(-|_)/i.test(v.lang)&&/female|wanita|gadis|google/i.test(v.name))
+      ||voices.find(v=>/^id(-|_)/i.test(v.lang))||null;
+  }
+  start.addEventListener("click",function(){
+    try{sessionStorage.setItem("dailyActivityIntroSeen","1")}catch(e){}
+    document.body.classList.remove("daily-intro-active");
+    screen.classList.add("intro-hidden");
+    const message="Selamat datang di Aplikasi Daily Activity Area Triyanto. Silakan gunakan menu untuk mengirim laporan aktivitas, mengunggah dokumentasi foto, memantau progres toko, dan melihat hasil monitoring area. Pastikan data sudah tersinkron sebelum melakukan aktivitas. Terima kasih, selamat bekerja.";
+    if("speechSynthesis" in window){
+      window.speechSynthesis.cancel();
+      const utterance=new SpeechSynthesisUtterance(message);
+      utterance.lang="id-ID";utterance.rate=.94;utterance.pitch=1.08;utterance.volume=1;
+      const voice=chooseIndonesianVoice();if(voice)utterance.voice=voice;
+      window.speechSynthesis.speak(utterance);
+    }
+    window.setTimeout(()=>screen.remove(),750);
+  },{once:true});
+})();
+</script>
+
 
 <div class="box">
   <div class="header-btns">

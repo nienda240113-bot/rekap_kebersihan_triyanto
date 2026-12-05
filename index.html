@@ -1110,7 +1110,7 @@ body.daily-intro-active > .box { visibility:hidden; }
   </div>
   <!-- TAB 1: INPUT LAPORAN (Dikunci Awal) -->  <div id="tab-input" class="tab-content active">    <div id="step-1-container">
       <label for="toko">1️⃣ Pilih Toko untuk Upload Foto</label>
-      <select id="toko" onchange="validasiPilihToko()" disabled>
+      <select id="toko" onfocus="panduanSuara('Silakan pilih toko Anda.')" onclick="panduanSuara('Silakan pilih toko Anda.')" onchange="validasiPilihToko()" disabled>
         <option value="">-- Harap Tarik Data Terlebih Dahulu --</option>
         <option value="C624|RWBT">1. C624 / RWBT</option>
         <option value="C560|RAJ">2. C560 / RAJ</option>
@@ -1625,6 +1625,23 @@ function gantiTab(tabName, el) {
   if (tabName === "map") resetMapLocation("Pilih toko dan tanggal untuk melihat GPS laporan.");
 }
 
+function panduanSuara(pesan) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+  try {
+    window.speechSynthesis.cancel();
+    const suara = new SpeechSynthesisUtterance(pesan);
+    suara.lang = "id-ID";
+    suara.rate = 0.94;
+    suara.pitch = 1.08;
+    suara.volume = 1;
+    const daftarSuara = window.speechSynthesis.getVoices();
+    const suaraIndonesia = daftarSuara.find(v => /^id(-|_)/i.test(v.lang) && /female|wanita|gadis|google/i.test(v.name))
+      || daftarSuara.find(v => /^id(-|_)/i.test(v.lang));
+    if (suaraIndonesia) suara.voice = suaraIndonesia;
+    window.speechSynthesis.speak(suara);
+  } catch (error) { console.warn("Panduan suara tidak tersedia:", error); }
+}
+
 function validasiPilihToko() {
   if (!isDataLoaded) return;
   const val = document.getElementById("toko").value;
@@ -1638,6 +1655,7 @@ function validasiPilihToko() {
     inputKamera.disabled = false;
     inputGaleri.disabled = false;
     localStorage.setItem("last_selected_toko", val);
+    panduanSuara("Toko sudah dipilih. Silakan buka kamera untuk mengambil foto, atau pilih foto dari galeri.");
   }
 }
 
@@ -1670,6 +1688,7 @@ function tambahFotoAkumulasi(inputElement) {
 
   inputElement.value = "";
   renderPreviewFiles();
+  panduanSuara("Foto berhasil dipilih. Silakan periksa foto, lalu tekan tombol Upload Kilat dan Kirim ke WhatsApp.");
 }
 
 function hapusFotoItem(index) {
@@ -2442,6 +2461,7 @@ async function kirimFotoDanBagikanWhatsApp() {
 
   const [kodeToko, namaToko] = tokoVal.split("|");
   tombol.disabled = true;
+  panduanSuara("Foto sedang diunggah dan laporan sedang disiapkan. Mohon tunggu.");
   tampilStatus(`⚡ Menyimpan ke Cloud Pusat & Merakit Laporan...`, "info");
 
   let base64Collection = [];
@@ -2556,6 +2576,7 @@ async function kirimFotoDanBagikanWhatsApp() {
   globalSelectedFiles = [];
 
   tampilStatus(`✅ Sukses! Membuka Teks & Grid WhatsApp...`, "success");
+  panduanSuara("Laporan berhasil disimpan. Silakan kirim grid foto beserta lampiran laporan melalui WhatsApp. Terima kasih.");
 
   await shareMasterGridDirectly();
 }
